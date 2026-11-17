@@ -71,7 +71,6 @@
       var b = c.points[c.best], r = 7;
       svg.appendChild(mk('polygon', { points: [[b.x, b.y - r], [b.x + r, b.y], [b.x, b.y + r], [b.x - r, b.y]].map(function (q) { return q.join(','); }).join(' '),
         fill: 'var(--card)', stroke: 'var(--accent)', 'stroke-width': 2.5 }));
-      svg.appendChild(mk('text', { x: Math.min(Math.max(b.x, 70), c.w - 22), y: b.y < 30 ? b.y + 22 : b.y - 11, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: 'var(--text)', stroke: 'var(--card)', 'stroke-width': 3, 'paint-order': 'stroke' }, '最良'));
     }
     host.appendChild(svg);
   }
