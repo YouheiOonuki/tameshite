@@ -40,6 +40,42 @@
     store.set('records', all);
   }
 
+  // --- 記録の移り変わりの図（点の並びと印の位置は Calc.recordChart）。一覧の上に折れ線 1 本。o: { values, dir, fmt, name } ---
+  // values: 古い→新しいの値（結果が無い回は null）。dir: 'min' | 'max' | null（calc.js の判定の向き。null なら印を出さない）。fmt: 値を今の表示の文字にする
+  function recordChart(host, o) {
+    host.textContent = '';
+    var c = Calc.recordChart(o.values, o.dir);
+    if (!c.n) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    function mk(tag, attrs, text) {
+      var e = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+    var first = c.points[0].v, last = c.points[c.n - 1].v;
+    var svg = mk('svg', { viewBox: '0 0 ' + c.w + ' ' + c.h, role: 'img', 'class': 'rec-chart-svg',
+      'aria-label': o.name + 'の移り変わり。' + c.n + ' 回、最初 ' + o.fmt(first) + '、最後 ' + o.fmt(last) });
+    var padL = 52;
+    var labels = c.min === c.max ? [[c.points[0].y, c.min]] : [[c.points.reduce(function (a, p) { return p.v === c.max ? p.y : a; }, 0), c.max], [c.points.reduce(function (a, p) { return p.v === c.min ? p.y : a; }, 0), c.min]];
+    labels.forEach(function (l) {
+      svg.appendChild(mk('line', { x1: padL - 4, x2: c.w - 14, y1: l[0], y2: l[0], stroke: 'var(--border)', 'stroke-width': 1 }));
+      svg.appendChild(mk('text', { x: padL - 8, y: l[0] + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--text)' }, o.fmt(l[1])));
+    });
+    if (c.n > 1) svg.appendChild(mk('polyline', { points: c.points.map(function (p) { return p.x + ',' + p.y; }).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+    c.points.forEach(function (p, i) {
+      if (i === c.best) return;
+      svg.appendChild(mk('circle', { cx: p.x, cy: p.y, r: 3.5, fill: 'var(--accent)' }));
+    });
+    if (c.best >= 0) {
+      var b = c.points[c.best], r = 7;
+      svg.appendChild(mk('polygon', { points: [[b.x, b.y - r], [b.x + r, b.y], [b.x, b.y + r], [b.x - r, b.y]].map(function (q) { return q.join(','); }).join(' '),
+        fill: 'var(--card)', stroke: 'var(--accent)', 'stroke-width': 2.5 }));
+      svg.appendChild(mk('text', { x: Math.min(Math.max(b.x, 70), c.w - 22), y: b.y < 30 ? b.y + 22 : b.y - 11, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: 'var(--text)', stroke: 'var(--card)', 'stroke-width': 3, 'paint-order': 'stroke' }, '最良'));
+    }
+    host.appendChild(svg);
+  }
+
   // 画面の実寸（1 mm あたりの CSS px）。老眼チェックで合わせたもの。無ければ null
   function scale() { var s = store.get('scale'); return s && Calc.normScale(s.pxPerMm); }
   function setScale(pxPerMm) { store.set('scale', { pxPerMm: pxPerMm, at: new Date().toISOString() }); }
@@ -126,6 +162,6 @@
     }
   }
 
-  window.Tameshite = { store: store, $: $, records: records, addRecord: addRecord, clearRecords: clearRecords, scale: scale, setScale: setScale, fmtDate: fmtDate, backupSetup: backupSetup, registerSW: registerSW,
+  window.Tameshite = { store: store, $: $, records: records, addRecord: addRecord, clearRecords: clearRecords, recordChart: recordChart, scale: scale, setScale: setScale, fmtDate: fmtDate, backupSetup: backupSetup, registerSW: registerSW,
     shareCard: shareCard, sharedResult: sharedResult, sharedCard: sharedCard, clearShared: clearShared };
 })();

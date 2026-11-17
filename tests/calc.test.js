@@ -146,3 +146,54 @@ test('constants: すべての出典に label・url・確認日（CHECKED と同�
     assert.equal(c.checked, CONSTANTS.CHECKED, key);
   }
 });
+
+test('recordChart: 0 件は点なし、1 件は点 1 つ（真ん中）', () => {
+  const z = C.recordChart([], 'min');
+  assert.deepEqual([z.n, z.points.length, z.best], [0, 0, -1]);
+  assert.equal(C.recordChart(null, 'max').n, 0);
+  const one = C.recordChart([250], 'min');
+  assert.equal(one.n, 1);
+  assert.equal(one.points.length, 1);
+  assert.equal(one.best, 0);
+  assert.equal(one.points[0].x, (52 + (300 - 14)) / 2);
+  assert.equal(one.points[0].y, 55);
+});
+
+test('recordChart: 2 件は古い→新しいの順に左から右。値が大きいほど上', () => {
+  const c = C.recordChart([300, 200], 'min');
+  assert.equal(c.points[0].x, 52);
+  assert.equal(c.points[1].x, 286);
+  assert.equal(c.points[0].y, 14);    // 大きい値が上
+  assert.equal(c.points[1].y, 96);    // 小さい値が下
+  assert.deepEqual([c.min, c.max], [200, 300]);
+});
+
+test('recordChart: 向き（min・max）で印の位置が変わり、向きなしは印なし', () => {
+  const v = [250, 200, 300, 200];
+  assert.equal(C.recordChart(v, 'min').best, 1);   // 同じ値が並んだら先の回
+  assert.equal(C.recordChart(v, 'max').best, 2);
+  assert.equal(C.recordChart(v, null).best, -1);
+  assert.equal(C.recordChart(v, undefined).best, -1);
+  assert.equal(C.recordChart(v, 'up').best, -1);
+});
+
+test('recordChart: 同じ日に 2 回でも 2 点（x は回の順だけで決まる）。同じ値だけなら横一線', () => {
+  const c = C.recordChart([5, 5], 'max');
+  assert.equal(c.points.length, 2);
+  assert.notEqual(c.points[0].x, c.points[1].x);
+  assert.equal(c.points[0].y, c.points[1].y);
+  assert.equal(c.best, 0);
+});
+
+test('recordChart: 100 件でも全部が枠の中に入る。値が無い回（null）は点にしない', () => {
+  const vals = Array.from({ length: 100 }, (_, i) => (i * 37) % 101);
+  const c = C.recordChart(vals, 'min');
+  assert.equal(c.n, 100);
+  assert.equal(c.points[0].x, 52);
+  assert.equal(c.points[99].x, 286);
+  for (const p of c.points) { assert.ok(p.x >= 52 && p.x <= 286); assert.ok(p.y >= 14 && p.y <= 96); }
+  assert.equal(c.points[c.best].v, 0);
+  const g = C.recordChart([null, 3, null, 5, ''], 'max');
+  assert.deepEqual(g.points.map((p) => p.v), [3, 5]);
+  assert.equal(g.best, 1);
+});
