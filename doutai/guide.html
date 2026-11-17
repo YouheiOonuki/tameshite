@@ -114,7 +114,7 @@
         <li><strong>保存されるデータ</strong>：記録はこの端末のブラウザ（localStorage、キー <code>tameshite_records</code>）にだけ保存され、外部には送信されません。音・画面の操作もどこにも送りません。</li>
         <li><strong>バックアップ</strong>：「ファイルに書き出す」で 5 つのテストの記録を JSON ファイルにできます。ファイルはこの端末の中で作り、どこにも送信しません。新しい端末ではファイルを移して「ファイルから読み込む」で戻します（今の記録はファイルの内容に置き換わります）。</li>
       </ul>
-      <p class="small">根拠: 外部の値は使っていません（段の速さはこの画面の決まり）。最終確認日 <time datetime="2026-09-25">2026年9月25日</time>。</p>
+      <p class="small">根拠: 外部の値は使っていません（段の速さはこの画面の決まり）。最終確認日 <time datetime="" id="checked"></time>。</p>
       <p><a href="/post/?from=/tameshite/doutai/guide.html">ご要望・不具合の報告</a>：いただいた内容をもとに直します。お返事はしていません。</p>
       <p>サイト全体の運営者情報・免責事項は<a href="../../about.html">こちら</a>、プライバシーポリシーは<a href="../../privacy-policy.html">こちら</a>です（すべてのツールで共通）。</p>
     </article>
@@ -122,6 +122,7 @@
     <article class="card content" id="changelog">
       <h2>更新履歴</h2>
       <ul>
+        <li><time datetime="2026-11-18">2026年11月18日</time> 確認日を出典の記録から出すようにした</li>
         <li><time datetime="2026-10-14">2026年10月14日</time> 数字が見えなかったときの答えの言い回しを直した</li>
         <li><time datetime="2026-09-25">2026年9月25日</time> 公開</li>
       </ul>
@@ -143,6 +144,14 @@
   </footer>
 
 
+  <script src="../constants.js"></script>
+  <script>
+    // 最終確認日は constants.js の CHECKED から出す（日付の控えを HTML に持たない）
+    (function () {
+      var c = window.Constants.CHECKED, d = c.split('-'), t = document.getElementById('checked');
+      t.dateTime = c; t.textContent = d[0] + '年' + (+d[1]) + '月' + (+d[2]) + '日';
+    })();
+  </script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
