@@ -92,7 +92,7 @@
 
   function renderRecords() {
     var list = T.records().doutai.slice().reverse();
-    T.recordChart($('rec-chart'), { name: '正解した一番速い段', dir: null, fmt: function (v) { return v + ' 段'; }, values: list.slice().reverse().map(function (r) { return r.cleared < 0 ? null : r.cleared + 1; }) });
+    T.recordChart($('rec-chart'), { name: '正解した一番速い段', dir: 'max', fmt: function (v) { return v + ' 段'; }, values: list.slice().reverse().map(function (r) { return r.cleared < 0 ? null : r.cleared + 1; }) });
     el.recState.textContent = list.length ? list.length + ' 回（最新 ' + (list[0].cleared < 0 ? '—' : (list[0].cleared + 1) + ' 段') + '）' : 'まだありません';
     el.recTable.innerHTML = list.length ? '<tr><th>日時</th><th class="num">正解した一番速い段</th></tr>' + list.map(function (r) {
       return '<tr><td>' + T.fmtDate(r.at) + '</td><td class="num">' + (r.cleared < 0 ? '—' : levelText(r.cleared)) + '</td></tr>';
