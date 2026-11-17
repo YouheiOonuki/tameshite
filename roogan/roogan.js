@@ -123,6 +123,7 @@
   // --- 記録 ---
   function renderRecords() {
     var list = T.records().roogan.slice().reverse();
+    T.recordChart($('rec-chart'), { name: '近点', dir: null, fmt: function (v) { return v + ' cm'; }, values: list.slice().reverse().map(function (r) { return r.nearCm; }).filter(function (v) { return v !== null; }) });
     el.recState.textContent = list.length ? list.length + ' 件' : 'まだありません';
     el.recTable.innerHTML = list.length ? '<tr><th>日時</th><th>結果</th></tr>' + list.map(function (r) {
       var s = r.nearCm !== null ? '近点 ' + r.nearCm + ' cm' : r.sizeMm !== null ? (r.distCm ? r.distCm + ' cm で ' : '') + r.sizeMm + ' mm の字' : '赤緑: ' + RG[r.redGreen];

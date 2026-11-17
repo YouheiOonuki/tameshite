@@ -133,6 +133,7 @@
   // --- 記録 ---
   function renderRecords() {
     var list = T.records().mimi.slice().reverse();
+    T.recordChart($('rec-chart'), { name: '聞こえた一番高い音', dir: null, fmt: fmtHz, values: list.slice().reverse().map(function (r) { return r.highest; }) });
     el.recState.textContent = list.length ? list.length + ' 回（最新 ' + (list[0].highest ? fmtHz(list[0].highest) : '—') + '）' : 'まだありません';
     el.recTable.innerHTML = list.length ? '<tr><th>日時</th><th class="num">聞こえた一番高い音</th></tr>' + list.map(function (r) {
       return '<tr><td>' + T.fmtDate(r.at) + '</td><td class="num">' + (r.highest ? fmtHz(r.highest) : '—') + (r.falseAlarm ? '（無音に「聞こえた」）' : '') + '</td></tr>';

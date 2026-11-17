@@ -231,6 +231,29 @@
     };
   }
 
+  // ===== 記録の移り変わりの図（点の並びと印の位置。描くのは common.js） =====
+  // 横は回の順（古い→新しい。日付の間隔は使わない。同じ日に 2 回あっても 2 点）。縦は値。値が null の回（結果が無い回）は点にしない
+  // dir は「良い」の向き: 'min'（小さいほど良い）・'max'（大きいほど良い）・null（向きを決めない → 印を出さない）。いちばん良い値が並んだら、先の回に印
+  var CHART_W = 300, CHART_H = 110, CHART_PAD_L = 52, CHART_PAD_R = 14, CHART_PAD_T = 14, CHART_PAD_B = 14;
+  function recordChart(values, dir) {
+    var vs = (Array.isArray(values) ? values : []).filter(function (v) { return v !== null && v !== '' && v !== undefined && isFinite(Number(v)); }).map(Number);
+    var n = vs.length;
+    var out = { n: n, w: CHART_W, h: CHART_H, points: [], best: -1, min: null, max: null };
+    if (!n) return out;
+    var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+    out.min = lo; out.max = hi;
+    var innerW = CHART_W - CHART_PAD_L - CHART_PAD_R, innerH = CHART_H - CHART_PAD_T - CHART_PAD_B;
+    vs.forEach(function (v, i) {
+      out.points.push({
+        v: v,
+        x: round(n === 1 ? CHART_PAD_L + innerW / 2 : CHART_PAD_L + innerW * i / (n - 1), 1),
+        y: round(hi === lo ? CHART_PAD_T + innerH / 2 : CHART_PAD_T + innerH * (hi - v) / (hi - lo), 1),
+      });
+    });
+    if (dir === 'min' || dir === 'max') out.best = vs.indexOf(dir === 'min' ? lo : hi);
+    return out;
+  }
+
   // ===== 共有される結果（yorozu-plans K124・企画書 60） =====
   // 結果の URL は「#」以降だけ（サーバーに届かない）。入るのは結果の数字と日時（UNIX 秒）だけで、名前・記録の一覧・端末の情報は入れない
   // 開いた側は shareDecode で確かめ、範囲の外の値は捨てる（null）。種類（kind）ごとに静的な着地ページと OG 画像がある（s/<kind>.html・.png）
@@ -359,7 +382,7 @@
     CARD_W_MM: CARD_W_MM, CARD_H_MM: CARD_H_MM, CSS_PX_PER_MM: CSS_PX_PER_MM, SCALE_MIN: SCALE_MIN, SCALE_MAX: SCALE_MAX,
     pxPerMmFromCard: pxPerMmFromCard, normScale: normScale, mmToPt: mmToPt,
     ROOGAN_SIZES: ROOGAN_SIZES, normNearCm: normNearCm,
-    REC_MAX: REC_MAX, normRecords: normRecords,
+    REC_MAX: REC_MAX, normRecords: normRecords, recordChart: recordChart,
     backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup,
     HANSHA_BANDS: HANSHA_BANDS, shareEncode: shareEncode, shareDecode: shareDecode, shareKind: shareKind, shareKinds: shareKinds, shareKindLabel: shareKindLabel,
   };

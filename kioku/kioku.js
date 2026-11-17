@@ -86,6 +86,7 @@
 
   function renderRecords() {
     var list = T.records().kioku.slice().reverse();
+    T.recordChart($('rec-chart'), { name: '覚えた数字のけた数', dir: 'max', fmt: function (v) { return v + ' けた'; }, values: list.slice().reverse().map(function (r) { return r.best || null; }) });
     el.recState.textContent = list.length ? list.length + ' 回（最新 ' + (list[0].best || '—') + ' けた）' : 'まだありません';
     el.recTable.innerHTML = list.length ? '<tr><th>日時</th><th>答え方</th><th class="num">けた</th></tr>' + list.map(function (r) {
       return '<tr><td>' + T.fmtDate(r.at) + '</td><td>' + (r.reverse ? '逆から' : '同じ順番') + '</td><td class="num">' + (r.best || '—') + '</td></tr>';

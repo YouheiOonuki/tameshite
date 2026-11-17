@@ -104,6 +104,7 @@
   // --- 記録 ---
   function renderRecords() {
     var list = T.records().hansha.slice().reverse();
+    T.recordChart($('rec-chart'), { name: '中央値', dir: 'min', fmt: function (v) { return v + ' ms'; }, values: list.slice().reverse().map(function (r) { return r.median; }) });
     el.recState.textContent = list.length ? list.length + ' 回（最新 中央値 ' + list[0].median + ' ms）' : 'まだありません';
     var name = { key: 'キー', mouse: 'マウス', touch: 'タッチ', pen: 'ペン' };
     el.recTable.innerHTML = list.length ? '<tr><th>日時</th><th class="num">中央値</th><th class="num">最速</th><th>押し方</th></tr>' + list.map(function (r) {
