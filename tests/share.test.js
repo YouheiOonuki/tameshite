@@ -88,6 +88,9 @@ test('結果カードの部品: 外向きの要求なし・SNS の SDK なし・
   assert.doesNotMatch(s, /\bfetch\(|XMLHttpRequest|sendBeacon|<script|\.src\s*=/);
   assert.equal((s.match(/@keyframes/g) || []).length, 1);
   assert.match(s, /@media \(prefers-reduced-motion:reduce\)\{\.share-card\{animation:none\}\}/);
+  // URL の欄は高さ 44px 以上・下のボタンとの間 8px（Q-435。写しの側で上書きしない）
+  assert.match(s, /\.sc-url\{[^}]*min-height:44px;margin:\.5em 0 8px;/);
+  assert.doesNotMatch(read('style.css'), /\.sc-url/);
   assert.equal(ShareCard.fmtWhen(AT, 'Asia/Tokyo'), '2026年10月2日 21:04');
   assert.equal(ShareCard.link('https://x/s/1.html', 'k=1'), 'https://x/s/1.html#k=1');
   for (const t of T3) {
