@@ -138,6 +138,12 @@ test('使い方ページは文章の上限の目安（h2 6 まで・FAQ 3 まで
   }
 });
 
+test('出典の URL は語の途中で折り返す規則が 1 か所、皮と土台の両方の使い方に効く（Q-436）', () => {
+  const css = read('style.css');
+  assert.equal((css.match(/overflow-wrap:\s*anywhere/g) || []).length, 1);
+  assert.match(css, /^ul\.small a \{ overflow-wrap: anywhere; \}/m);
+});
+
 test('保存キーは tameshite_ で始まる（README 12）', () => {
   const src = read('common.js');
   assert.match(src, /var PREFIX = 'tameshite_';/);
