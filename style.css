@@ -209,8 +209,6 @@ details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margi
 .center { text-align: center; }
 p.small.center > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }   /* 1 行に 1 つのリンク（土台のページにも。Q-420） */
 p.center:has(> .btn) { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }   /* 並んだボタンの間 8px（耳の「もう一度鳴らす」「やめる」。Q-420） */
-/* 結果カードの URL の欄を 44px に・下のボタンとの間を 8px に（Q-420）。出どころは share-card.js の CSS（全リポジトリに同じ写しを配るファイルなので、ここで上書きする） */
-#share-host .share-card .sc-url { min-height: var(--tap); margin: 0.5rem 0; }
 
 /* ===========================
    ためして — テストの画面（土台のページ。遊びの画面: SCREEN.md 1.3。広告のスクリプトは読み込まない）
