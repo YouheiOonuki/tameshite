@@ -116,7 +116,7 @@
       }, function () { msg.textContent = 'ファイルを読み取れませんでした。'; });
     });
     $('rec-reset').addEventListener('click', function () {
-      if (!window.confirm('このテストの記録を、この端末から消します。よろしいですか？')) return;
+      if (!window.confirm('このテストの記録を、この端末から消します。元に戻せません。よろしいですか？')) return;
       clearRecords(o.kind);
       if (o.afterClear) o.afterClear();
       msg.textContent = 'この端末から消しました。';
