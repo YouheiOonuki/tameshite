@@ -143,7 +143,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .crumb a { color: var(--muted); }
 :where(html:not([data-skin="base"])) .crumb a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .app-main { max-width: 680px; margin: 0 auto; padding: 1rem; }
-.app-footer { text-align: center; padding: 1rem; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 0.5rem; }
+.app-footer { text-align: center; padding: 1rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 0.5rem; }
+/* 脚の字: 皮のページは皮の 14px（D713）。土台のページだけ小さく */
+:where(html[data-skin="base"]) .app-footer { font-size: 0.78rem; }
 .footer-nav ul { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem 1.1rem; margin-bottom: 0.6rem; }
 .footer-nav a { color: var(--muted); text-decoration: none; }   /* 押す所は 44px 以上・間は 8px 以上（Q-420） */
 .footer-nav a:hover, .footer-nav a[aria-current="page"] { color: var(--accent); }
