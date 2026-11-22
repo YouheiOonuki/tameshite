@@ -1,6 +1,6 @@
 /* ===========================
    ためして（耳・反射・目） — yorozu-common v2 の皮（B「静かな道具」、yorozu-plans DESIGN.md）に載せ替え（K192 段 3 の 2）
-   共通の皮のページ（index・roogan・en/sleep-calculator とそれぞれの guide）の色・字・角・線は皮のトークンだけを使う
+   共通の皮のページ（index・roogan とそれぞれの guide）の色・字・角・線は皮のトークンだけを使う
    mimi・hansha・doutai・kioku の index.html・guide.html は土台（<html data-skin="base">）で皮が外れる。その見た目は「土台のページの見た目」の節が持つ（v1 の和紙の配色のまま）
    ダークモードは端末の設定に自動で合わせる（prefers-color-scheme。手動切替は付けない）
    =========================== */

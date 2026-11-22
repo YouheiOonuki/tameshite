@@ -10,7 +10,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'tameshite-';
-const CACHE_NAME   = `${CACHE_PREFIX}v6`; // キャッシュする中身の構成を変えたら上げる
+const CACHE_NAME   = `${CACHE_PREFIX}v7`; // キャッシュする中身の構成を変えたら上げる
 
 /** 初回インストール時に取得しておくファイル */
 const PRECACHE_URLS = [
@@ -41,13 +41,6 @@ const PRECACHE_URLS = [
   './roogan/',
   './roogan/roogan.js',
   './roogan/guide.html',
-  './sleep-values.js',
-  './sleep.js',
-  './en/sleep-calculator/',
-  './en/sleep-calculator/app.js',
-  './en/sleep-calculator/sleep.css',
-  './en/sleep-calculator/guide.html',
-  './en/sleep-calculator/guide.js',
 ];
 
 /* yorozu-common:begin sw — Service Worker の取り方。正本は youheioonuki.github.io の tools/common/sw-frame.js。この begin〜end の間は手で直さない（tools/sync-common.mjs で配る。名前と一覧は枠の外） */
