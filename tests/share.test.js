@@ -72,6 +72,8 @@ test('着地ページと OG 画像: 種類ごとに 1 枚（12 枚以内）、12
       assert.ok(s.includes(`<meta property="og:url" content="https://yorozu-craft.com/tameshite/${t}/s/${k}.html">`), t + '/' + k);
       assert.ok(s.includes('<script>location.replace("../" + location.hash);</script>'));
       assert.doesNotMatch(s, /adsbygoogle|pagead2/);
+      // 生成物の印は 2 行目（yorozu-plans D670・D706。build-share.mjs が出す）
+      assert.equal(s.split('\n')[1], '<!-- 生成物。正本は tameshite の tools/build-share.mjs（node tools/build-share.mjs で作る。ここは手で直さない） -->', t + '/' + k);
       assert.equal((s.match(/name="google-adsense-account"/g) || []).length, 1);
       assert.equal((s.match(/beacon\.min\.js/g) || []).length, 1);
       assert.doesNotMatch(s, /診断|改善|予防|効果|治る|若返/);
