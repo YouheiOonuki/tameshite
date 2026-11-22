@@ -24,8 +24,9 @@ const CAUTION = 'これは遊びの目安で、医療の検査ではありませ
 const NOAD = 'このページは広告なし・登録なし・入力は端末の外に出ません。';
 const TESTS = ['mimi', 'hansha', 'doutai', 'kioku', 'roogan'];
 // 広告の扱い: meta だけ（遊ぶ画面・老眼チェック）／スクリプトあり（ハブ・耳と K95 の使い方）
-const META_ONLY = ['mimi/index.html', 'hansha/index.html', 'doutai/index.html', 'kioku/index.html', 'roogan/index.html', 'roogan/guide.html'];
-const WITH_ADS = ['mimi/guide.html', 'hansha/guide.html', 'doutai/guide.html', 'kioku/guide.html', 'en/sleep-calculator/guide.html'];
+const META_ONLY = ['mimi/index.html', 'hansha/index.html', 'doutai/index.html', 'kioku/index.html', 'roogan/index.html', 'roogan/guide.html',
+  'kioku/guide.html']; // 記憶の使い方は審査員の目で広告を外した（yorozu-plans ROADMAP 7.269・D863。サイト本体 tools/ad-lists.mjs の META_ONLY_PAGES と同じ）
+const WITH_ADS = ['mimi/guide.html', 'hansha/guide.html', 'doutai/guide.html', 'en/sleep-calculator/guide.html'];
 // AdSense 審査が通るまで本文の薄いページは広告 script を外し meta だけ（2026-10-04）。通ったら WITH_ADS に戻す
 const REVIEW_NO_AD = ['index.html', 'en/sleep-calculator/index.html'];
 // 英語だけのページ（K68 睡眠の計算。企画書 70）。共通ページは英語版（/en/about.html）へ
