@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { stubHtml, ogHtml, writeAll } from './share-stub.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** 着地ページの 2 行目（doctype の次）に生成物の印（yorozu-plans D670・D706。hoshizora-sanpo の tools/build-share.mjs と同じ形）。stubHtml は共有の写しなので、ここで足す */
+const MARK = '<!-- 生成物。正本は tameshite の tools/build-share.mjs（node tools/build-share.mjs で作る。ここは手で直さない） -->\n';
+const marked = (html) => html.replace(/^<!DOCTYPE html>\n/, (m) => m + MARK);
 const require = createRequire(import.meta.url);
 const Calc = require(path.join(ROOT, 'calc.js'));
 const SITE = 'https://yorozu-craft.com/tameshite/';
@@ -24,10 +27,10 @@ export function pages() {
       const label = Calc.shareKindLabel(t, k);
       out.push({
         file: `${t}/s/${k}.html`, image: `${t}/s/${k}.png`,
-        stub: stubHtml({
+        stub: marked(stubHtml({
           title: `${o.name} ${label}｜ためして`, desc: `${o.name}の結果「${label}」。遊びの目安で、医療の検査ではありません。`,
           url: `${SITE}${t}/s/${k}.html`, image: `${SITE}${t}/s/${k}.png`, back: '../', canonical: `${SITE}${t}/`, open: `${o.name}を開く`,
-        }),
+        })),
         og: ogHtml({ kicker: `ためして｜${o.name}`, big: label, small: o.small, url: `yorozu-craft.com/tameshite/${t}/`, bg: o.bg, fg: o.fg, accent: o.accent }),
       });
     }
