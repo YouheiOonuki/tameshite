@@ -1,0 +1,12 @@
+{
+  "module": "calc.js",
+  "tool": "tameshite",
+  "data": {
+    "draft": {
+      "amount": "1234"
+    }
+  },
+  "required": [
+    "draft"
+  ]
+}
