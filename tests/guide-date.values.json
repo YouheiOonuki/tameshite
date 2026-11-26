@@ -1,0 +1,39 @@
+{
+  "drawn": {
+    "doutai/guide.html": {
+      "src": "../constants.js",
+      "values": "constants.js",
+      "ids": [
+        "checked"
+      ]
+    },
+    "hansha/guide.html": {
+      "src": "../constants.js",
+      "values": "constants.js",
+      "ids": [
+        "checked"
+      ]
+    },
+    "kioku/guide.html": {
+      "src": "../constants.js",
+      "values": "constants.js",
+      "ids": [
+        "checked"
+      ]
+    },
+    "mimi/guide.html": {
+      "src": "../constants.js",
+      "values": "constants.js",
+      "ids": [
+        "checked"
+      ]
+    },
+    "roogan/guide.html": {
+      "src": "../constants.js",
+      "values": "constants.js",
+      "ids": [
+        "checked"
+      ]
+    }
+  }
+}
