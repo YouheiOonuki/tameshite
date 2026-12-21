@@ -98,24 +98,6 @@
     return Math.sqrt(2 * (d / 100) / G) * 1000;
   }
 
-  // ===== 動体視力 =====
-  // 数字が画面（遊ぶ枠）の端から端まで横切る時間（秒）。段が上がるほど速い
-  var DOUTAI_LEVELS = [2.0, 1.6, 1.3, 1.05, 0.85, 0.7, 0.58, 0.48, 0.4, 0.33, 0.27, 0.22, 0.18, 0.15];
-  var DOUTAI_LIVES = 2;   // 2 回まちがえたら終わり
-
-  /** 1 問答えたあとの状態。state = { level: 0 始まり, misses, cleared: 正解した一番上の段（-1 は無し）, done } */
-  function doutaiNext(state, correct) {
-    var s = { level: state.level, misses: state.misses, cleared: state.cleared, done: false };
-    if (correct) {
-      s.cleared = Math.max(s.cleared, s.level);
-      if (s.level >= DOUTAI_LEVELS.length - 1) s.done = true; else s.level += 1;
-    } else {
-      s.misses += 1;
-      if (s.misses >= DOUTAI_LIVES) s.done = true;
-    }
-    return s;
-  }
-
   // ===== 記憶力（数字の順番） =====
   var KIOKU_START = 3, KIOKU_MAX = 12, KIOKU_TRIES = 2;
 
@@ -204,12 +186,6 @@
         var m = num(r.median), a = num(r.mean), b = num(r.best);
         if (!at || !(m > 0 && m < 5000) || !(a > 0 && a < 5000) || !(b > 0 && b < 5000)) return null;
         return { at: at, median: Math.round(m), mean: Math.round(a), best: Math.round(b), input: ['key', 'mouse', 'touch', 'pen'].indexOf(r.input) >= 0 ? r.input : 'touch' };
-      }),
-      doutai: normList(d.doutai, function (r) {
-        var at = isoDate(r.at);
-        var c = num(r.cleared);
-        if (!at || !(Math.floor(c) === c && c >= -1 && c < DOUTAI_LEVELS.length)) return null;
-        return { at: at, cleared: c };
       }),
       kioku: normList(d.kioku, function (r) {
         var at = isoDate(r.at);
@@ -377,7 +353,6 @@
     playableFreqs: playableFreqs, mimiPlan: mimiPlan, mimiResult: mimiResult,
     HANSHA_TRIALS: HANSHA_TRIALS, HANSHA_TOO_FAST: HANSHA_TOO_FAST, HANSHA_WAIT_MIN: HANSHA_WAIT_MIN, HANSHA_WAIT_MAX: HANSHA_WAIT_MAX,
     hanshaWait: hanshaWait, hanshaJudge: hanshaJudge, hanshaSummary: hanshaSummary, rulerMs: rulerMs, G: G,
-    DOUTAI_LEVELS: DOUTAI_LEVELS, DOUTAI_LIVES: DOUTAI_LIVES, doutaiNext: doutaiNext,
     KIOKU_START: KIOKU_START, KIOKU_MAX: KIOKU_MAX, KIOKU_TRIES: KIOKU_TRIES, kiokuDigits: kiokuDigits, kiokuCheck: kiokuCheck, kiokuNext: kiokuNext,
     CARD_W_MM: CARD_W_MM, CARD_H_MM: CARD_H_MM, CSS_PX_PER_MM: CSS_PX_PER_MM, SCALE_MIN: SCALE_MIN, SCALE_MAX: SCALE_MAX,
     pxPerMmFromCard: pxPerMmFromCard, normScale: normScale, mmToPt: mmToPt,

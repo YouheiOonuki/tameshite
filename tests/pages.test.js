@@ -22,11 +22,11 @@ const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
 const read = (r) => fs.readFileSync(path.join(ROOT, r), 'utf8');
 const CAUTION = 'これは遊びの目安で、医療の検査ではありません。気になるときは眼科・耳鼻科へ。';
 const NOAD = 'このページは広告なし・登録なし・入力は端末の外に出ません。';
-const TESTS = ['mimi', 'hansha', 'doutai', 'kioku', 'roogan'];
+const TESTS = ['mimi', 'hansha', 'kioku', 'roogan'];
 // 広告の扱い: meta だけ（遊ぶ画面・老眼チェック）／スクリプトあり（ハブ・耳と K95 の使い方）
-const META_ONLY = ['mimi/index.html', 'hansha/index.html', 'doutai/index.html', 'kioku/index.html', 'roogan/index.html', 'roogan/guide.html',
+const META_ONLY = ['mimi/index.html', 'hansha/index.html', 'kioku/index.html', 'roogan/index.html', 'roogan/guide.html',
   'kioku/guide.html']; // 記憶の使い方は審査員の目で広告を外した（yorozu-plans ROADMAP 7.269・D863。サイト本体 tools/ad-lists.mjs の REVIEW_HOLD_PAGES と同じ）
-const WITH_ADS = ['mimi/guide.html', 'hansha/guide.html', 'doutai/guide.html'];
+const WITH_ADS = ['mimi/guide.html', 'hansha/guide.html'];
 // AdSense 審査が通るまで本文の薄いページは広告 script を外し meta だけ（2026-10-04）。通ったら WITH_ADS に戻す
 const REVIEW_NO_AD = ['index.html'];
 const AD_SCRIPT = /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/g;
@@ -36,7 +36,7 @@ function mainParas(s) {
   return [...main.matchAll(/<(p|h2|section|div|ul|ol|fieldset|article)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => m[2].trim());
 }
 
-test('ページが揃っている（ハブ・5 つのテストと使い方・404）', () => {
+test('ページが揃っている（ハブ・4 つのテストと使い方・404）', () => {
   const names = FILES.map(rel).sort();
   assert.deepEqual(names, ['404.html', 'index.html', ...TESTS.flatMap((t) => [t + '/guide.html', t + '/index.html'])].sort());
 });
@@ -84,7 +84,7 @@ test('体を測る道具の注意（WRITING 2 章の定型文）が本文の最�
   }
   assert.equal(mainParas(read('index.html'))[0], CAUTION);
   // 使い方ページ（K94・K95）は注意の節に同じ文
-  for (const t of ['mimi', 'hansha', 'doutai', 'kioku']) assert.ok(read(t + '/guide.html').includes(CAUTION), t);
+  for (const t of ['mimi', 'hansha', 'kioku']) assert.ok(read(t + '/guide.html').includes(CAUTION), t);
 });
 
 test('広告なしの定型文は、広告スクリプトの無い老眼チェックだけに書く', () => {
