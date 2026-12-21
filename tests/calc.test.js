@@ -63,21 +63,6 @@ test('反射: 定規の換算 t = √(2d/g)、g = 9.80665 m/s²', () => {
   assert.ok(Number.isNaN(C.rulerMs('')));
 });
 
-test('動体: 段は 14、だんだん速い。2 回まちがえたら終わり', () => {
-  const L = C.DOUTAI_LEVELS;
-  assert.equal(L.length, 14);
-  assert.equal(L[0], 2.0);
-  assert.equal(L[13], 0.15);
-  for (let i = 1; i < L.length; i++) assert.ok(L[i] < L[i - 1]);
-  let s = { level: 0, misses: 0, cleared: -1, done: false };
-  s = C.doutaiNext(s, true); assert.deepEqual(s, { level: 1, misses: 0, cleared: 0, done: false });
-  s = C.doutaiNext(s, false); assert.deepEqual(s, { level: 1, misses: 1, cleared: 0, done: false });
-  s = C.doutaiNext(s, true); assert.deepEqual(s, { level: 2, misses: 1, cleared: 1, done: false });
-  s = C.doutaiNext(s, false); assert.equal(s.done, true); assert.equal(s.cleared, 1);
-  let t = { level: 13, misses: 0, cleared: 12, done: false };
-  t = C.doutaiNext(t, true); assert.equal(t.done, true); assert.equal(t.cleared, 13);
-});
-
 test('記憶: 数字の列（同じ数字が続かない）、答え合わせ、進み方', () => {
   let i = 0; const seq = [0.1, 0.15, 0.5, 0.99, 0.0];
   const d = C.kiokuDigits(4, () => seq[i++ % seq.length]);
@@ -119,14 +104,12 @@ test('記録の正規化: 形の違うもの・範囲外は捨て、最新 30 �
   const r = C.normRecords({
     mimi: [{ at, highest: 16000 }, { at, highest: 123 }, { at: 'x', highest: 8000 }, { at, highest: null, falseAlarm: 'yes' }],
     hansha: [{ at, median: 250, mean: 260, best: 230, input: 'mouse' }, { at, median: -1, mean: 1, best: 1 }],
-    doutai: [{ at, cleared: 3 }, { at, cleared: 99 }, { at, cleared: 1.5 }],
     kioku: [{ at, best: 7, reverse: true }, { at, best: 13 }],
     roogan: [{ at, nearCm: 30 }, { at, sizeMm: 2, distCm: 30 }, { at, sizeMm: 7 }, { at, redGreen: 'blue' }, { at, redGreen: 'red' }],
     extra: 1,
   });
   assert.deepEqual(r.mimi, [{ at, highest: 16000, falseAlarm: false }, { at, highest: null, falseAlarm: false }]);
   assert.deepEqual(r.hansha, [{ at, median: 250, mean: 260, best: 230, input: 'mouse' }]);
-  assert.deepEqual(r.doutai, [{ at, cleared: 3 }]);
   assert.deepEqual(r.kioku, [{ at, best: 7, reverse: true }]);
   assert.deepEqual(r.roogan, [
     { at, nearCm: 30, sizeMm: null, distCm: null, redGreen: null },
@@ -136,7 +119,7 @@ test('記録の正規化: 形の違うもの・範囲外は捨て、最新 30 �
   assert.equal(r.extra, undefined);
   const many = C.normRecords({ kioku: Array.from({ length: 40 }, (_, i) => ({ at, best: i % 12 })) });
   assert.equal(many.kioku.length, 30);
-  assert.deepEqual(C.normRecords(null), { mimi: [], hansha: [], doutai: [], kioku: [], roogan: [] });
+  assert.deepEqual(C.normRecords(null), { mimi: [], hansha: [], kioku: [], roogan: [] });
 });
 
 test('constants: すべての出典に label・url・確認日（CHECKED と同じ）がある', () => {

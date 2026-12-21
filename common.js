@@ -24,7 +24,7 @@
 
   function $(id) { return document.getElementById(id); }
 
-  // --- 記録: tameshite_records に { mimi: [], hansha: [], doutai: [], kioku: [], roogan: [] } ---
+  // --- 記録: tameshite_records に { mimi: [], hansha: [], kioku: [], roogan: [] } ---
   function records() { return Calc.normRecords(store.get('records')); }
   function addRecord(kind, rec) {
     var all = records();
@@ -85,7 +85,7 @@
   }
 
   // --- ファイルへの書き出し・読み込み（README「ツールを追加するとき」20。決定 D31） ---
-  // このサイトの 5 つのテストの記録と画面の実寸をまとめて 1 つのファイルにする（data は保存と同じ形: { records, scale }）
+  // このサイトの 4 つのテストの記録と画面の実寸をまとめて 1 つのファイルにする（data は保存と同じ形: { records, scale }）
   var TOOL = 'tameshite';
   function backupSetup(o) {
     var msg = $('rec-msg');
@@ -96,7 +96,7 @@
       a.download = Calc.backupFileName(TOOL);
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      msg.textContent = 'ファイルに書き出しました（5 つのテストの記録をまとめて）。機種変更のときは、新しい端末で「ファイルから読み込む」を押してください。';
+      msg.textContent = 'ファイルに書き出しました（4 つのテストの記録をまとめて）。機種変更のときは、新しい端末で「ファイルから読み込む」を押してください。';
     });
     $('rec-import').addEventListener('click', function () { $('rec-file').click(); });
     $('rec-file').addEventListener('change', function () {

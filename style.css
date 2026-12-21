@@ -1,7 +1,7 @@
 /* ===========================
    ためして（耳・反射・目） — yorozu-common v2 の皮（B「静かな道具」、yorozu-plans DESIGN.md）に載せ替え（K192 段 3 の 2）
    共通の皮のページ（index・roogan とそれぞれの guide）の色・字・角・線は皮のトークンだけを使う
-   mimi・hansha・doutai・kioku の index.html・guide.html は土台（<html data-skin="base">）で皮が外れる。その見た目は「土台のページの見た目」の節が持つ（v1 の和紙の配色のまま）
+   mimi・hansha・kioku の index.html・guide.html は土台（<html data-skin="base">）で皮が外れる。その見た目は「土台のページの見た目」の節が持つ（v1 の和紙の配色のまま）
    ダークモードは端末の設定に自動で合わせる（prefers-color-scheme。手動切替は付けない）
    =========================== */
 /* yorozu-common:begin v2 — サイト共通の土台と皮。正本は youheioonuki.github.io の tools/common/v2/base.css と skin.css（yorozu-plans DESIGN.md）。
@@ -82,7 +82,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* yorozu-common:end */
 
 /* ===========================
-   土台のページ（<html data-skin="base">: mimi・hansha・doutai・kioku の index.html・guide.html）の見た目。共通の皮のページには効かない
+   土台のページ（<html data-skin="base">: mimi・hansha・kioku の index.html・guide.html）の見た目。共通の皮のページには効かない
    皮が外れるので、色・字・角のトークンと、共通の皮のページと同じ名前の部品の見た目をここで持つ（v1 の和紙の配色のまま）
    =========================== */
 :where(html[data-skin="base"]) {
@@ -226,7 +226,7 @@ p.center:has(> .btn) { display: flex; flex-wrap: wrap; justify-content: center; 
 .warn { font-size: 0.9rem; padding-left: 1.2rem; }
 .warn li + li { margin-top: 0.25rem; }
 
-/* 反射・動体・記憶の舞台 */
+/* 反射・記憶の舞台 */
 .stage {
   width: 100%; font-family: inherit; color: inherit;
   position: relative; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation;
@@ -243,7 +243,6 @@ p.center:has(> .btn) { display: flex; flex-wrap: wrap; justify-content: center; 
 .stage .sub { display: block; font-size: 0.9rem; font-weight: 400; margin-top: 0.3rem; }
 .status { text-align: center; font-size: 0.92rem; color: var(--muted); min-height: 1.6em; }
 
-.mover { position: absolute; top: 50%; left: 0; font-weight: 800; line-height: 1; color: var(--text); will-change: transform; }
 .show-digit { font-size: 4.5rem; font-weight: 800; letter-spacing: 0.05em; }
 
 .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; max-width: 22rem; margin: 0 auto 0.8rem; }
