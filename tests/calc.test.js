@@ -63,21 +63,6 @@ test('反射: 定規の換算 t = √(2d/g)、g = 9.80665 m/s²', () => {
   assert.ok(Number.isNaN(C.rulerMs('')));
 });
 
-test('記憶: 数字の列（同じ数字が続かない）、答え合わせ、進み方', () => {
-  let i = 0; const seq = [0.1, 0.15, 0.5, 0.99, 0.0];
-  const d = C.kiokuDigits(4, () => seq[i++ % seq.length]);
-  assert.deepEqual(d, [1, 5, 9, 0]);   // 0.15 → 1 は直前と同じなので飛ばす
-  assert.equal(C.kiokuCheck([1, 5, 9], '159', false), true);
-  assert.equal(C.kiokuCheck([1, 5, 9], '951', true), true);
-  assert.equal(C.kiokuCheck([1, 5, 9], '951', false), false);
-  let s = { len: 3, tries: 0, best: 0, done: false };
-  s = C.kiokuNext(s, true); assert.deepEqual(s, { len: 4, tries: 0, best: 3, done: false });
-  s = C.kiokuNext(s, false); assert.deepEqual(s, { len: 4, tries: 1, best: 3, done: false });
-  s = C.kiokuNext(s, false); assert.equal(s.done, true); assert.equal(s.best, 3);
-  let m = { len: 12, tries: 0, best: 11, done: false };
-  m = C.kiokuNext(m, true); assert.equal(m.done, true); assert.equal(m.best, 12);
-});
-
 test('老眼: カードの大きさ（ID-1 85.60 × 53.98 mm）から 1 mm あたりの px', () => {
   assert.equal(C.CARD_W_MM, 85.6);
   assert.equal(C.CARD_H_MM, 53.98);
@@ -104,22 +89,20 @@ test('記録の正規化: 形の違うもの・範囲外は捨て、最新 30 �
   const r = C.normRecords({
     mimi: [{ at, highest: 16000 }, { at, highest: 123 }, { at: 'x', highest: 8000 }, { at, highest: null, falseAlarm: 'yes' }],
     hansha: [{ at, median: 250, mean: 260, best: 230, input: 'mouse' }, { at, median: -1, mean: 1, best: 1 }],
-    kioku: [{ at, best: 7, reverse: true }, { at, best: 13 }],
     roogan: [{ at, nearCm: 30 }, { at, sizeMm: 2, distCm: 30 }, { at, sizeMm: 7 }, { at, redGreen: 'blue' }, { at, redGreen: 'red' }],
     extra: 1,
   });
   assert.deepEqual(r.mimi, [{ at, highest: 16000, falseAlarm: false }, { at, highest: null, falseAlarm: false }]);
   assert.deepEqual(r.hansha, [{ at, median: 250, mean: 260, best: 230, input: 'mouse' }]);
-  assert.deepEqual(r.kioku, [{ at, best: 7, reverse: true }]);
   assert.deepEqual(r.roogan, [
     { at, nearCm: 30, sizeMm: null, distCm: null, redGreen: null },
     { at, nearCm: null, sizeMm: 2, distCm: 30, redGreen: null },
     { at, nearCm: null, sizeMm: null, distCm: null, redGreen: 'red' },
   ]);
   assert.equal(r.extra, undefined);
-  const many = C.normRecords({ kioku: Array.from({ length: 40 }, (_, i) => ({ at, best: i % 12 })) });
-  assert.equal(many.kioku.length, 30);
-  assert.deepEqual(C.normRecords(null), { mimi: [], hansha: [], kioku: [], roogan: [] });
+  const many = C.normRecords({ mimi: Array.from({ length: 40 }, () => ({ at, highest: 16000 })) });
+  assert.equal(many.mimi.length, 30);
+  assert.deepEqual(C.normRecords(null), { mimi: [], hansha: [], roogan: [] });
 });
 
 test('constants: すべての出典に label・url・確認日（CHECKED と同じ）がある', () => {

@@ -7,13 +7,6 @@
         "checked"
       ]
     },
-    "kioku/guide.html": {
-      "src": "../constants.js",
-      "values": "constants.js",
-      "ids": [
-        "checked"
-      ]
-    },
     "mimi/guide.html": {
       "src": "../constants.js",
       "values": "constants.js",

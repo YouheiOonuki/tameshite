@@ -11,7 +11,7 @@ const ShareCard = require('../share-card.js');
 const ROOT = path.join(__dirname, '..');
 const read = (r) => fs.readFileSync(path.join(ROOT, r), 'utf8');
 const AT = Date.parse('2026-10-02T12:04:00Z');
-const T3 = ['hansha', 'kioku', 'mimi'];
+const T3 = ['hansha', 'mimi'];
 
 function pngSize(file) {
   const b = fs.readFileSync(file);
@@ -31,11 +31,7 @@ test('反射: 結果 → # → 同じ結果。種類は中央値の 50 ms の帯
   assert.equal(Calc.shareKind('hansha', { median: 900 }), '400');
 });
 
-test('記憶・耳: 結果 → # → 同じ結果', () => {
-  const k = { best: 7, reverse: true };
-  assert.equal(Calc.shareEncode('kioku', k, AT), '#k=7&o=r&t=1790942640');
-  assert.deepEqual(Calc.shareDecode('kioku', Calc.shareEncode('kioku', k, AT)), Object.assign({}, k, { atMs: AT }));
-  assert.deepEqual(Calc.shareDecode('kioku', '#k=0&o=f'), { best: 0, reverse: false, atMs: null });
+test('耳: 結果 → # → 同じ結果', () => {
   const m = { highest: 16000, falseAlarm: true };
   assert.equal(Calc.shareEncode('mimi', m, AT), '#hz=16000&f=1&t=1790942640');
   assert.deepEqual(Calc.shareDecode('mimi', Calc.shareEncode('mimi', m, AT)), Object.assign({}, m, { atMs: AT }));
@@ -45,15 +41,13 @@ test('記憶・耳: 結果 → # → 同じ結果', () => {
 
 test('範囲の外・形の違う # は読まない（null）', () => {
   for (const h of ['', '#', '#m=50&a=60&b=40', '#m=231&a=240&b=300', '#m=abc&a=1&b=1', '#m=231&a=240']) assert.equal(Calc.shareDecode('hansha', h), null, h);
-  for (const h of ['#k=2&o=f', '#k=13&o=f', '#k=7', '#k=7&o=x']) assert.equal(Calc.shareDecode('kioku', h), null, h);
   for (const h of ['#hz=9000', '#hz=-1', '#hz=30000']) assert.equal(Calc.shareDecode('mimi', h), null, h);
   // 日時が範囲の外なら日時だけ捨てる
-  assert.equal(Calc.shareDecode('kioku', '#k=5&o=f&t=99').atMs, null);
 });
 
 test('URL に入るのは数字と記号だけ（名前・記録の一覧・端末の情報は入らない）', () => {
   const hs = [Calc.shareEncode('hansha', { median: 231, mean: 240, best: 198, input: 'touch' }, AT),
-    Calc.shareEncode('kioku', { best: 12, reverse: false }, AT), Calc.shareEncode('mimi', { highest: null, falseAlarm: false }, AT)];
+    Calc.shareEncode('mimi', { highest: null, falseAlarm: false }, AT)];
   for (const h of hs) assert.match(h, /^#(?:[a-z]{1,2}=[0-9a-z]{1,12})(?:&[a-z]{1,2}=[0-9a-z]{1,12})*$/, h);
   for (const t of T3) assert.doesNotMatch(read('common.js') + read(t + '/' + t + '.js'), /navigator\.userAgent|getUserMedia/);
 });
@@ -79,7 +73,7 @@ test('着地ページと OG 画像: 種類ごとに 1 枚（12 枚以内）、12
       assert.doesNotMatch(s, /診断|改善|予防|効果|治る|若返/);
     }
     // カードの URL は種類の着地ページを指す
-    assert.ok(Calc.shareKinds(t).includes(Calc.shareKind(t, Calc.shareDecode(t, { hansha: '#m=231&a=240&b=198&i=t', kioku: '#k=7&o=f', mimi: '#hz=16000' }[t]))));
+    assert.ok(Calc.shareKinds(t).includes(Calc.shareKind(t, Calc.shareDecode(t, { hansha: '#m=231&a=240&b=198&i=t', mimi: '#hz=16000' }[t]))));
   }
   execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-share.mjs'), '--check']);
 });
