@@ -10,7 +10,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'tameshite-';
-const CACHE_NAME   = `${CACHE_PREFIX}v9`; // キャッシュする中身の構成を変えたら上げる
+const CACHE_NAME   = `${CACHE_PREFIX}v10`; // キャッシュする中身の構成を変えたら上げる
 
 /** 初回インストール時に取得しておくファイル */
 const PRECACHE_URLS = [
@@ -30,7 +30,9 @@ const PRECACHE_URLS = [
   './mimi/mimi.js',
   './mimi/guide.html',
   './hansha/',
+  './hansha/signal.js',
   './hansha/hansha.js',
+  './hansha/kurabe.js',
   './hansha/guide.html',
   './roogan/',
   './roogan/roogan.js',

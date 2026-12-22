@@ -85,12 +85,12 @@
   }
 
   // --- ファイルへの書き出し・読み込み（README「ツールを追加するとき」20。決定 D31） ---
-  // このサイトの 3 つのテストの記録と画面の実寸をまとめて 1 つのファイルにする（data は保存と同じ形: { records, scale }）
+  // このサイトの 3 つのテストの記録と画面の実寸をまとめて 1 つのファイルにする（data は保存と同じ形: { records, scale, kurabe }）
   var TOOL = 'tameshite';
   function backupSetup(o) {
     var msg = $('rec-msg');
     $('rec-export').addEventListener('click', function () {
-      var blob = new Blob([JSON.stringify(Calc.buildBackup(TOOL, { records: records(), scale: store.get('scale') }), null, 2)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify(Calc.buildBackup(TOOL, { records: records(), scale: store.get('scale'), kurabe: Calc.normKurabe(store.get('kurabe')) }), null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = Calc.backupFileName(TOOL);
@@ -111,6 +111,7 @@
         store.set('records', Calc.normRecords(r.data.records));
         var s = r.data.scale && Calc.normScale(r.data.scale.pxPerMm);
         if (s) setScale(s);
+        if (r.data.kurabe) store.set('kurabe', Calc.normKurabe(r.data.kurabe));
         if (o && o.afterImport) o.afterImport();
         msg.textContent = 'ファイルから読み込みました。';
       }, function () { msg.textContent = 'ファイルを読み取れませんでした。'; });

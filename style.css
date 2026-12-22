@@ -270,6 +270,78 @@ p.center:has(> .btn) { display: flex; flex-wrap: wrap; justify-content: center; 
 .freq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.5rem; margin: 0.5rem 0; }
 .freq-grid .btn { min-height: 44px; }
 
+/* 反射: 測りかたの切り替えと「2条件を比較」。1 つ目は紺、2 つ目は黄（赤・緑の合図と混ざらず、明るさだけでも見分けられる組）。図は上と下でも分ける */
+body { --k0: #1f5f99; --k1: #f2b632; --k1-line: #7a5200; }
+.mode { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 0.7rem; border: 2px solid var(--accent); border-radius: 10px; overflow: hidden; }
+.mode button { min-height: 44px; border: 0; background: var(--card); color: var(--accent); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.mode button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+.mode button:focus-visible { outline-offset: -4px; }
+.k-names { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.k-names input { width: 100%; min-width: 0; min-height: 44px; text-align: center; font-size: 1.05rem; font-weight: 700; background: var(--card); color: var(--text); border: 1px solid var(--border); border-bottom: 5px solid var(--k0); border-radius: 8px; }
+.k-names input.side1 { border-bottom-color: var(--k1); }
+.k-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem; }
+.k-presets .btn { flex: 1 1 9rem; }
+.k-stage { min-height: 32vh; }
+.k-stage .big { font-size: 2.8rem; line-height: 1.2; overflow-wrap: break-word; }
+.k-stage .sub { font-size: 1rem; }
+.k-stage.look { min-height: 7.5rem; }
+.k-stage.look .big { font-size: 1.8rem; }
+.k-stage.has-ms .big { font-size: 4.2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.k-stage.look.has-ms .big { font-size: 3.2rem; }
+.k-stage .next-side { display: block; font-size: 1.7rem; line-height: 1.3; overflow-wrap: break-word; }
+.k-stage .next-side:empty { display: none; }
+.k-under { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 44px; margin-bottom: 0.4rem; }
+.k-under .status { grid-column: 2; }
+.k-restart { justify-self: end; min-height: 44px; padding: 0 0.6rem; background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.k-stage.side0 { background: #1f5f99; border-color: #1f5f99; color: #fff; }
+.k-stage.side1 { background: #f2b632; border-color: #f2b632; color: #2c2416; }
+.k-result { scroll-margin-top: 0.5rem; }
+.k-kicker { font-size: 0.92rem; font-weight: 600; color: var(--muted); }
+.k-diff { font-size: 1.5rem; font-weight: 800; line-height: 1.35; }
+.k-diff:empty { display: none; }
+.k-next { font-size: 1rem; font-weight: 600; }
+.k-next.settled { color: var(--accent); }
+.k-count { font-size: 0.88rem; color: var(--muted); }
+.k-prob { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; font-size: 0.95rem; font-weight: 600; }
+.k-prob strong { font-size: 1.7rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.k-range { margin-top: 0.2rem; padding-bottom: 0.5rem; }
+.k-range strong { font-size: 1.05rem; font-weight: 700; white-space: normal; text-align: right; }
+.k-hills svg, .k-path svg { display: block; width: 100%; height: auto; margin: 0.3rem 0; }
+.k-hills text, .k-path text { fill: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+.k-hills .k-name { font-size: 14px; font-weight: 700; }
+.k-hills .k-tick, .k-path .k-tick { fill: var(--muted); }
+.k-axis { fill: var(--bg-2); }
+.k-dot.s0 { fill: var(--k0); }
+.k-dot.s1 { fill: var(--k1); stroke: var(--k1-line); stroke-width: 1; }
+.k-med { stroke-width: 2; stroke: var(--k0); }
+.k-med.s1 { stroke: var(--k1-line); }
+.k-dot.drop0 { animation: k-drop0 0.35s cubic-bezier(0.3, 0, 0.6, 1); }
+.k-dot.drop1 { animation: k-drop1 0.35s cubic-bezier(0.3, 0, 0.6, 1); }
+@keyframes k-drop0 { from { transform: translateY(-60px); } }
+@keyframes k-drop1 { from { transform: translateY(60px); } }
+@media (prefers-reduced-motion: reduce) { .k-dot { animation: none !important; } }
+.k-goal { fill: #1f7a3a; opacity: 0.18; }
+.k-path .k-goal-t { font-weight: 700; }
+.k-line { fill: none; stroke: var(--text); stroke-width: 2; }
+.k-guess { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 3 5; }
+.k-pt { fill: var(--text); }
+.k-path .k-pct { paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+.k-path .k-pct.now { font-size: 14px; font-weight: 800; }
+.k-list { list-style: none; padding: 0; margin-bottom: 0.7rem; }
+.k-item { display: grid; grid-template-columns: 1fr auto; gap: 0 0.6rem; width: 100%; min-height: 44px; padding: 0.5rem 0; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+.k-item-n { font-weight: 700; }
+.k-item-s { font-size: 0.85rem; color: var(--muted); text-align: right; }
+.k-item-d { grid-column: 1 / -1; grid-row: 2; font-size: 0.92rem; }
+@media (prefers-color-scheme: dark) { body { --k0: #6fb1e8; --k1-line: #f2b632; } }
+@media (min-width: 900px) {
+  body.kurabe-on .app-main { max-width: 1080px; }
+  body.kurabe-on #kurabe:not(.viewing) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1.2rem; align-items: start; }
+  body.kurabe-on #kurabe.viewing { max-width: 34rem; margin: 0 auto; }
+  body.kurabe-on #k-rec { grid-column: 1 / -1; }
+  body.kurabe-on .mode { max-width: 30rem; }
+  .k-stage.look { min-height: 32vh; }
+}
+
 /* ===========================
    共通の皮のページだけの部品
    =========================== */
