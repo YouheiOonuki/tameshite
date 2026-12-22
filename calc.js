@@ -256,16 +256,16 @@
     return '';
   }
 
-  // ===== 2つをくらべる（反射神経。yorozu-plans Q-2440・D2094） =====
-  // 10 回を 1 組にして、組の中で 5 回ずつをくじで混ぜる。結果を見るのは 10 回ごと、100 回で終わり（見るのは最大 10 回）。
-  // 「偶然でもこのくらい差が出る確率」は、同じ値のまま組ごとにくじを引き直したとき、真ん中の値の差が今の差以上になる割合（両側）。
-  // 決着の線 1%: 10 回とも見ても、違いが無いのに決着する割合が全体で 5% ほどに収まる値（tests/kurabe.test.js が作り物の実験で確かめる）
+  // ===== 2条件を比較（反射神経。yorozu-plans Q-2440・D2094） =====
+  // 10 回を 1 組にして、組の中で 5 回ずつをランダムに混ぜる。結果を見るのは 10 回ごと、100 回で終わり（見るのは最大 10 回）。
+  // 「偶然でもこのくらい差が出る確率」は、同じ値のまま組ごとに並べ替えたとき、中央値の差が今の差以上になる割合（両側）。
+  // 終了の線 1%: 10 回とも見ても、違いが無いのに 1% 未満で終わる割合が全体で 5% ほどに収まる値（tests/kurabe.test.js が作り物の実験で確かめる）
   var KURABE_BLOCK = 10, KURABE_MAX = 100, KURABE_LINE = 0.01, KURABE_DRAWS = 9999;
   var KURABE_TOO_SLOW = 3000;   // これより遅い回は、よそ見とみなしてやり直す
   var KURABE_NAME_MAX = 10, KURABE_DONE_MAX = 50;
   var KURABE_Z = 2.576;         // 1%（両側）に当たる、ばらつきの何倍か（標準正規分布）
 
-  /** 10 回分の順番（0 と 1 が 5 つずつ）をくじで決める */
+  /** 10 回分の順番（0 と 1 が 5 つずつ）をランダムに決める */
   function kurabeOrder(rnd) {
     var o = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1];
     for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; }
@@ -290,9 +290,10 @@
 
   /**
    * 差と確率。trials は [[0|1, ms], …]（組がそろった 10 の倍数）
-   * @returns {{n, a, b, d, p, spread}} a・b: 真ん中の値、d = b − a、spread: 引き直した差のばらつき（二乗平均の平方根）
+   * seed: 並べ替えの種（省けば値から作る）
+   * @returns {{n, a, b, d, p, spread}} a・b: 中央値、d = b − a、spread: 引き直した差のばらつき（二乗平均の平方根）
    */
-  function kurabeTest(trials, draws) {
+  function kurabeTest(trials, draws, seed) {
     var n = trials.length, half = n / 2;
     var a = median(valuesOf(trials, 0)), b = median(valuesOf(trials, 1)), d = b - a;
     var idx = trials.map(function (_, i) { return i; }).sort(function (x, y) { return trials[x][1] - trials[y][1]; });
@@ -318,7 +319,7 @@
       }
       return { n: n, a: a, b: b, d: d, p: hit / total, spread: Math.sqrt(sq / total) };
     }
-    var rnd = seededRandom(trialsSeed(trials)), N = draws || KURABE_DRAWS;
+    var rnd = seededRandom(seed === undefined ? trialsSeed(trials) : seed), N = draws || KURABE_DRAWS;
     for (var i = 0; i < n; i++) lab[i] = i % KURABE_BLOCK < 5 ? 0 : 1;
     for (var r = 0; r < N; r++) {
       for (var s = 0; s < n; s += KURABE_BLOCK) {
@@ -328,7 +329,7 @@
     }
     return { n: n, a: a, b: b, d: d, p: (hit + 1) / (N + 1), spread: Math.sqrt(sq / total) };
   }
-  /** 今の差とばらつきが続いたとき、決着までに要る合計の回数（10 の倍数に切り上げ）。差が 0 なら null。ばらつきは回数の平方根に反比例して縮む */
+  /** 今の差とばらつきが続いたとき、1% 未満になるまでに要る合計の回数（10 の倍数に切り上げ）。差が 0 なら null。ばらつきは回数の平方根に反比例して縮む */
   function kurabeNeed(r) {
     if (!r.d) return null;
     var x = KURABE_Z * r.spread / Math.abs(r.d);
@@ -339,6 +340,26 @@
     var out = [];
     for (var n = KURABE_BLOCK; n <= trials.length; n += KURABE_BLOCK) out.push(kurabeTest(trials.slice(0, n)));
     return out;
+  }
+  /**
+   * 差（b − a）の幅 [下, 上]（ms、整数）。b を同じだけずらして同じ並べ替えの確率を出し、1% 以上になるずれの範囲（0 が入るかどうかは、終了の線と一致する）
+   * r は kurabeTest の結果。どれだけずらしても 1% を下回らない側が在れば null（10 回だけの時と、20 回・30 回の一部）
+   */
+  function kurabeRange(trials, r, draws) {
+    var seed = trialsSeed(trials), at = Math.round(r.d);
+    function kept(k) { return !k ? !kurabeSettled(r) : kurabeTest(trials.map(function (t) { return [t[0], t[0] ? t[1] - k : t[1]]; }), draws || 1999, seed).p >= KURABE_LINE; }
+    function edge(dir) {
+      var on = 0, step = Math.max(4, Math.round(r.spread * 2));   // ばらつきの 2 倍あたりから挟んでいく
+      while (kept(at + dir * (on + step))) { on += step; step *= 2; if (on > 2000) return null; }
+      var off = on + step;
+      while (off - on > 1) { var m = (on + off) >> 1; if (kept(at + dir * m)) on = m; else off = m; }
+      return at + dir * on;
+    }
+    var lo = edge(-1), hi = edge(1);
+    if (lo === null || hi === null) return null;
+    // ばらつきの粗い時に飛び越えた 0 を、終了の線の側に合わせる
+    if (!kurabeSettled(r)) return [Math.min(lo, 0), Math.max(hi, 0)];
+    return r.d > 0 ? [Math.max(lo, 1), hi] : [lo, Math.min(hi, -1)];
   }
   function kurabeSettled(r) { return !!r && r.p < KURABE_LINE; }
   /** 確率の表示。10% 未満は小数 1 桁で切り捨て（1% の線の上下が、表示でも食い違わない） */
@@ -376,7 +397,7 @@
     };
   }
 
-  /** くらべるものの名前。制御文字と、字の向きを変える記号は落とす */
+  /** 条件の名前。制御文字と、字の向きを変える記号は落とす */
   function kurabeName(v) {
     return typeof v === 'string' ? Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').trim()).slice(0, KURABE_NAME_MAX).join('') : '';
   }
@@ -400,7 +421,7 @@
   function kurabeNormOne(r) {
     if (!r || typeof r !== 'object') return null;
     var x = kurabeName(r.x), y = kurabeName(r.y), at = isoDate(r.at), t = kurabeUnpack(r.v);
-    return x && y && at && t && t.length ? { at: at, x: x, y: y, v: r.v } : null;
+    return x && y && x !== y && at && t && t.length ? { at: at, x: x, y: y, v: r.v } : null;
   }
   /** 保存の形 { cur, done }。cur は進行中（order は今の組の順番）、done は終わった実験（古い→新しい） */
   function normKurabe(d) {
@@ -409,8 +430,8 @@
     if (c) {
       var x = kurabeName(c.x), y = kurabeName(c.y), t = kurabeUnpack(c.v, true);
       var o = Array.isArray(c.order) && c.order.length === KURABE_BLOCK && c.order.every(function (q) { return q === 0 || q === 1; }) && c.order.filter(Boolean).length === 5 ? c.order.slice() : null;
-      // 途中の組は、くじの順番と済んだ回が合っていること
-      if (x && y && t && o && t.slice(Math.floor(t.length / KURABE_BLOCK) * KURABE_BLOCK).every(function (q, i) { return q[0] === o[i]; })) cur = { x: x, y: y, v: c.v, order: o };
+      // 途中の組は、ランダムの順番と済んだ回が合っていること
+      if (x && y && x !== y && t && o && t.slice(Math.floor(t.length / KURABE_BLOCK) * KURABE_BLOCK).every(function (q, i) { return q[0] === o[i]; })) cur = { x: x, y: y, v: c.v, order: o };
     }
     return { cur: cur, done: (Array.isArray(d.done) ? d.done : []).map(kurabeNormOne).filter(Boolean).slice(-KURABE_DONE_MAX) };
   }
@@ -425,7 +446,7 @@
     var x, y;
     try { x = kurabeName(decodeURIComponent(p.x)); y = kurabeName(decodeURIComponent(p.y)); } catch (e) { return null; }
     var t = kurabeUnpack(p.v);
-    return x && y && t && t.length ? { x: x, y: y, trials: t, atMs: timeOf(p) } : null;
+    return x && y && x !== y && t && t.length ? { x: x, y: y, trials: t, atMs: timeOf(p) } : null;
   }
 
   // --- バックアップファイル（README「ツールを追加するとき」20。決定 D31） ---
@@ -479,7 +500,7 @@
     ROOGAN_SIZES: ROOGAN_SIZES, normNearCm: normNearCm,
     REC_MAX: REC_MAX, normRecords: normRecords, recordChart: recordChart,
     KURABE_BLOCK: KURABE_BLOCK, KURABE_MAX: KURABE_MAX, KURABE_LINE: KURABE_LINE, KURABE_TOO_SLOW: KURABE_TOO_SLOW, KURABE_NAME_MAX: KURABE_NAME_MAX,
-    kurabeOrder: kurabeOrder, seededRandom: seededRandom, kurabeTest: kurabeTest, kurabeNeed: kurabeNeed, kurabeLooks: kurabeLooks, kurabeSettled: kurabeSettled, kurabePct: kurabePct,
+    kurabeOrder: kurabeOrder, seededRandom: seededRandom, kurabeTest: kurabeTest, kurabeNeed: kurabeNeed, kurabeRange: kurabeRange, kurabeLooks: kurabeLooks, kurabeSettled: kurabeSettled, kurabePct: kurabePct,
     kurabeChart: kurabeChart, kurabeName: kurabeName, kurabePack: kurabePack, kurabeUnpack: kurabeUnpack, normKurabe: normKurabe, kurabeEncode: kurabeEncode, kurabeDecode: kurabeDecode,
     backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup,
     HANSHA_BANDS: HANSHA_BANDS, shareEncode: shareEncode, shareDecode: shareDecode, shareKind: shareKind, shareKinds: shareKinds, shareKindLabel: shareKindLabel,

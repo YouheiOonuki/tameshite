@@ -26,7 +26,7 @@
       wait();
     },
     onGo: function () { setStage('go', '今！', ''); },
-    onEarly: function () { setStage('bad', '早すぎました', 'タップでこの回をやり直し'); },
+    onEarly: function () { setStage('bad', 'フライング', 'タップでこの回をやり直し'); },
     onPress: function (j, input) {
       lastInput = input;
       if (j.kind !== 'ok') { setStage('bad', '先読みかも', Calc.HANSHA_TOO_FAST + ' ms 未満は数えません。タップでやり直し'); return; }
@@ -35,7 +35,7 @@
       setStage('', Math.round(j.ms) + ' ms', 'タップで次へ（' + times.length + ' / ' + Calc.HANSHA_TRIALS + '）');
     },
   });
-  // 「2つをくらべる」へ移る時: 待っている途中なら、その回をやり直しにする
+  // 「2条件を比較」へ移る時: 待っている途中なら、その回をやり直しにする
   window.HanshaFive = { stop: function () { if (stage.classList.contains('wait') || stage.classList.contains('go')) { signal.stop(); setStage('', 'スタート', 'ここをタップ（キーボードはスペース）'); } } };
 
   function finish(lastMs) {

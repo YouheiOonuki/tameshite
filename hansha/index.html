@@ -57,15 +57,15 @@
   <header class="app-header">
     <p class="crumb"><a href="../">ためして（耳・反射・目）</a></p>
     <h1>反射神経テスト</h1>
-    <p class="subtitle">緑に変わったらすぐタップ。5 回の中央値を出します。記録はこの端末だけ。</p>
+    <p class="subtitle" id="subtitle">緑に変わったらすぐタップ。5 回の中央値を出します。記録はこの端末だけ。</p>
   </header>
 
   <main class="app-main">
     <p class="caution">これは遊びの目安で、医療の検査ではありません。気になるときは眼科・耳鼻科へ。</p>
 
     <div class="mode" role="group" aria-label="測りかた">
-      <button type="button" id="mode-five" aria-pressed="true">5回で測る</button>
-      <button type="button" id="mode-kurabe" aria-pressed="false">2つをくらべる</button>
+      <button type="button" id="mode-five" aria-pressed="true">5回テスト</button>
+      <button type="button" id="mode-kurabe" aria-pressed="false">2条件を比較</button>
     </div>
 
     <div id="five">
@@ -112,18 +112,18 @@
 
     </div>
 
-    <section id="kurabe" aria-label="2つをくらべる" hidden>
+    <section id="kurabe" aria-label="2条件を比較" hidden>
       <div id="k-play">
         <div class="k-names" id="k-names">
-          <input type="text" id="k-x" class="side0" value="右手" aria-label="くらべるもの 1つ目" autocomplete="off">
+          <input type="text" id="k-x" class="side0" value="右手" aria-label="条件 1" autocomplete="off">
           <span>と</span>
-          <input type="text" id="k-y" class="side1" value="左手" aria-label="くらべるもの 2つ目" autocomplete="off">
+          <input type="text" id="k-y" class="side1" value="左手" aria-label="条件 2" autocomplete="off">
         </div>
         <div class="k-presets" id="k-presets"></div>
         <button type="button" class="stage k-stage" id="k-stage" aria-describedby="k-status">
-          <span><span class="big" id="k-big"></span><span class="sub" id="k-sub"></span></span>
+          <span><span class="big" id="k-big"></span><span class="next-side" id="k-next-side"></span><span class="sub" id="k-sub"></span></span>
         </button>
-        <p class="status" id="k-status"></p>
+        <div class="k-under"><p class="status" id="k-status"></p><button type="button" class="k-restart" id="k-restart" hidden>やり直す</button></div>
       </div>
       <div class="card k-result" id="k-result">
         <p class="k-kicker" id="k-kicker" hidden></p>
@@ -131,18 +131,19 @@
           <p class="k-count" id="k-count" hidden></p>
           <p class="k-diff" id="k-diff"></p>
           <p class="k-next" id="k-next"></p>
+          <p class="k-prob k-range" id="k-range-row" hidden><span>差の幅</span> <strong id="k-range"></strong></p>
         </div>
         <div class="k-hills" id="k-hills"></div>
         <div id="k-prob" hidden>
           <p class="k-prob"><span>偶然でもこのくらい差が出る確率</span> <strong id="k-p"></strong></p>
           <div class="k-path" id="k-path"></div>
         </div>
-        <button type="button" class="btn btn-sub btn-sm" id="k-end" hidden>ここで終える</button>
+        <button type="button" class="btn btn-sub btn-sm" id="k-end" hidden>終了して結果を見る</button>
         <div id="k-done" hidden>
           <div class="btn-row">
-            <button type="button" class="btn" id="k-new">次の実験へ</button>
+            <button type="button" class="btn" id="k-new">新しく測る</button>
             <button type="button" class="btn btn-sub btn-sm" id="k-share">シェア</button>
-            <button type="button" class="btn btn-sub btn-sm" id="k-copy">リンクをコピー</button>
+            <button type="button" class="btn btn-sub btn-sm" id="k-copy">この結果のリンクをコピー</button>
             <button type="button" class="btn btn-sub btn-sm" id="k-image">画像を保存</button>
           </div>
           <p class="small" id="k-msg" aria-live="polite"></p>

@@ -1,5 +1,5 @@
 // ===========================
-// 反射神経の合図 — 待つ → 緑 → 押す、の 1 回分。5 回のテスト（hansha.js）と「2つをくらべる」（kurabe.js）が同じ測り方で使う
+// 反射神経の合図 — 待つ → 緑 → 押す、の 1 回分。5 回のテスト（hansha.js）と「2条件を比較」（kurabe.js）が同じ測り方で使う
 // 合図の時刻は色を変えた requestAnimationFrame の時刻、押した時刻は pointerdown / keydown の event.timeStamp（どちらも performance.now() と同じ物差し）
 // ===========================
 (function () {

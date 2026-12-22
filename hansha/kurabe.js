@@ -1,5 +1,5 @@
 // ===========================
-// 反射神経テスト「2つをくらべる」（yorozu-plans Q-2440） — どちらでやるかをくじで決め、10 回ごとに差と確率を出す。計算は calc.js の kurabe〜
+// 反射神経テスト「2条件を比較」（yorozu-plans Q-2440） — どちらの条件で測るかをランダムに決め、10 回ごとに差と確率を出す。計算は calc.js の kurabe〜
 // ===========================
 (function () {
   'use strict';
@@ -19,11 +19,12 @@
     orderAt = Math.floor(trials.length / B) * B;
     if (saved.cur) { inX.value = saved.cur.x; inY.value = saved.cur.y; }
   }
-  var view = null;        // 終わった実験・受け取った実験を見ている時の { x, y, trials, looks, atMs, shared }
+  var view = null;        // 終わった実験・共有された結果を見ている時の { x, y, trials, looks, atMs, shared }
   var resting = 0;        // 押した直後の二度押しで次を始めない（この時刻まで）
   var measuring = false;
 
   function names() { return [Calc.kurabeName(inX.value) || '右手', Calc.kurabeName(inY.value) || '左手']; }
+  function sameName() { var n = names(); return n[0] === n[1]; }
   function save() {
     var n = names();
     saved.cur = trials.length ? { x: n[0], y: n[1], v: Calc.kurabePack(trials), order: order } : null;
@@ -35,33 +36,41 @@
   }
 
   // --- 押す枠 ---
-  function setStage(cls, b, s) { stage.className = 'stage k-stage' + (cls ? ' ' + cls : ''); big.textContent = b; sub.textContent = s || ''; }
-  function ready(prefix) {
-    var side = nextSide();
-    setStage('side' + side, names()[side], (prefix ? prefix + '・' : '') + 'タップでスタート');
-  }
+  function setStage(cls, b, s, next) { stage.className = 'stage k-stage' + (cls ? ' ' + cls : ''); big.textContent = b; $('k-next-side').textContent = next || ''; sub.textContent = s || ''; }
   var atLook = false;     // 10 回ごとのひと休み
+  var lastMs = 0;         // 直前の 1 回。いちばん大きく出す（0 なら出さない）
+  /** 測っていない時の枠: 直前の時間、次の条件 */
+  function rest() {
+    measuring = false;
+    signal.stop();
+    var side = nextSide(), name = names()[side], ms = lastMs ? lastMs + ' ms' : '';
+    if (sameName()) return setStage('bad', '同じ名前です', '2 つの条件に別の名前を付けてください');
+    if (atLook) return setStage('look' + (ms ? ' has-ms' : ''), ms || trials.length + ' 回終了', (ms ? trials.length + ' 回終了。' : '') + 'タップで次の 10 回へ');
+    setStage('side' + side + (ms ? ' has-ms' : ''), ms || name, 'タップでスタート', ms ? '次は ' + name : '');
+  }
   var signal = window.HanshaSignal({
     stage: stage,
     active: function () { return !root.hidden && !view; },
     onTap: function () {
       if (performance.now() < resting) return;
-      if (atLook) { atLook = false; ready(); renderActions(); return; }
+      if (sameName()) return;
+      if (atLook) { atLook = false; lastMs = 0; rest(); renderActions(); return; }
       measuring = true;
-      lockNames(true);
+      $('k-presets').hidden = true;
       setStage('wait', names()[nextSide()], '緑になったらタップ');
       signal.wait();
     },
     onGo: function () { setStage('go', '今！', ''); },
-    onEarly: function () { again('早すぎました'); },
+    onEarly: function () { again('フライング'); },
     onPress: function (j) {
-      if (j.kind !== 'ok') return again('早すぎました');
+      if (j.kind !== 'ok') return again('フライング');
       if (Math.round(j.ms) > Calc.KURABE_TOO_SLOW) return again('遅すぎました');
       add(Math.round(j.ms));
     },
   });
   function again(why) {
     measuring = false;
+    lastMs = 0;
     resting = performance.now() + 350;
     setStage('bad', why, names()[nextSide()] + 'でもう一度。タップでスタート');
   }
@@ -75,8 +84,9 @@
       if (Calc.kurabeSettled(looks[looks.length - 1]) || trials.length >= MAX) return finish();
       atLook = true;
       resting = performance.now() + 700;
-      setStage('look', trials.length + ' 回おわり', 'タップで次の 10 回へ');
-    } else ready(ms + ' ms');
+    }
+    lastMs = ms;
+    rest();
     save();
     render(true);
   }
@@ -89,26 +99,23 @@
     view = { x: n[0], y: n[1], trials: trials, looks: looks, atMs: Date.parse(at) };
     reset();
     render(true);
+    renderList();
     $('k-result').scrollIntoView({ block: 'nearest' });
   }
-  function reset() { trials = []; looks = []; order = null; orderAt = 0; atLook = false; measuring = false; signal.stop(); lockNames(false); }
+  function reset() { trials = []; looks = []; order = null; orderAt = 0; atLook = false; measuring = false; lastMs = 0; signal.stop(); $('k-presets').hidden = false; }
 
   // --- 名前 ---
   var PRESETS = [['右手', '左手'], ['両目', '片目'], ['立つ', '座る'], ['音楽あり', '音楽なし']];
-  function lockNames(on) {
-    inX.readOnly = inY.readOnly = on;
-    $('k-names').classList.toggle('locked', on);
-    $('k-presets').hidden = on;
-  }
   [inX, inY].forEach(function (el, i) {
     el.maxLength = Calc.KURABE_NAME_MAX;
-    el.addEventListener('input', function () { ready(); render(); });
+    el.addEventListener('focus', function () { if (measuring) rest(); });   // 測っている途中なら、その回をやめる
+    el.addEventListener('input', function () { rest(); if (!sameName()) save(); render(); });
     el.addEventListener('change', function () { el.value = names()[i]; });
   });
   PRESETS.forEach(function (p) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'btn btn-sub btn-sm'; b.textContent = p[0] + '・' + p[1];
-    b.addEventListener('click', function () { inX.value = p[0]; inY.value = p[1]; ready(); render(); });
+    b.addEventListener('click', function () { inX.value = p[0]; inY.value = p[1]; rest(); render(); });
     $('k-presets').appendChild(b);
   });
 
@@ -121,10 +128,10 @@
   }
   /** 2 つの山。s: { x, y, trials }、drop: 最後の 1 点を落とす */
   function drawHills(s, drop) {
-    var W = 340, H = 190, c = Calc.kurabeChart(s.trials, W, H), nm = [s.x, s.y];
-    var svg = mk('svg', { viewBox: '-12 -4 ' + (W + 24) + ' ' + (H + 8), role: 'img', 'aria-label': nm.map(function (n, i) { return n + (c.med[i] ? ' 真ん中の値 ' + c.med[i].v + ' ms' : ' まだなし'); }).join('、') });
-    svg.appendChild(mk('rect', { x: -12, y: c.mid - c.gap, width: W + 24, height: c.gap * 2, class: 'k-axis' }));
-    c.ticks.forEach(function (t) { svg.appendChild(mk('text', { x: t.x, y: c.mid + 4, 'text-anchor': 'middle', class: 'k-tick' }, t.v + (c.over && t.v === c.hi ? '〜' : ''))); });
+    var W = 340, H = 160, c = Calc.kurabeChart(s.trials, W, H), nm = [s.x, s.y];
+    var svg = mk('svg', { viewBox: '0 -4 ' + W + ' ' + (H + 8), role: 'img', 'aria-label': nm.map(function (n, i) { return n + (c.med[i] ? ' 中央値 ' + c.med[i].v + ' ms' : ' まだなし'); }).join('、') });
+    svg.appendChild(mk('rect', { x: 0, y: c.mid - c.gap, width: W, height: c.gap * 2, class: 'k-axis' }));
+    c.ticks.forEach(function (t) { svg.appendChild(mk('text', { x: Math.min(Math.max(t.x, 3), W - 3), y: c.mid + 4, 'text-anchor': t.x < 10 ? 'start' : t.x > W - 10 ? 'end' : 'middle', class: 'k-tick' }, t.v + (c.over && t.v === c.hi ? '〜' : ''))); });
     c.med.forEach(function (m, i) {
       if (m) svg.appendChild(mk('line', { x1: m.x, x2: m.x, y1: i ? c.mid + c.gap : 24, y2: i ? H - 24 : c.mid - c.gap, class: 'k-med s' + i }));
     });
@@ -136,15 +143,15 @@
     });
     $('k-hills').replaceChildren(svg);
   }
-  // 確率の道のり。縦は 100% から 0.3% まで（10 倍ごとに同じ幅）。1% の線を下に抜けたら決着
+  // 確率の道のり。縦は 100% から 0.3% まで（10 倍ごとに同じ幅）。1% の線を下に抜けたら終了
   function pathY(p) { return 18 + (Math.log(1 / Math.max(p, 0.003)) / Math.log(1 / 0.003)) * 104; }
-  function drawPath(ls) {
+  function drawPath(ls, ended) {
     var W = 340, L = 6, step = (W - L * 2) / (MAX / B), X = function (n) { return L + step * (n / B - 0.5); }, line = pathY(Calc.KURABE_LINE);
     var last = ls[ls.length - 1], svg = mk('svg', { viewBox: '0 0 ' + W + ' 146', role: 'img', 'aria-label': '10 回ごとの確率: ' + ls.map(function (r) { return r.n + ' 回 ' + Calc.kurabePct(r.p); }).join('、') });
     svg.appendChild(mk('rect', { x: 0, y: line, width: W, height: 126 - line, class: 'k-goal' }));
-    svg.appendChild(mk('text', { x: last.n > MAX / 2 ? 4 : W - 4, y: line + 14, 'text-anchor': last.n > MAX / 2 ? 'start' : 'end', class: 'k-goal-t' }, '1% を切れば決着'));
+    svg.appendChild(mk('text', { x: last.n > MAX / 2 ? 4 : W - 4, y: line + 14, 'text-anchor': last.n > MAX / 2 ? 'start' : 'end', class: 'k-goal-t' }, '1% 未満で終了'));
     for (var n = B; n <= MAX; n += B) svg.appendChild(mk('text', { x: X(n), y: 141, 'text-anchor': 'middle', class: 'k-tick' }, n + (n === MAX ? '回' : '')));
-    var need = !Calc.kurabeSettled(last) && Calc.kurabeNeed(last);
+    var need = !ended && last.n > GUESS_FROM && Calc.kurabeNeed(last);
     if (need && need <= MAX) svg.appendChild(mk('line', { x1: X(last.n), y1: pathY(last.p), x2: X(need), y2: line + 4, class: 'k-guess' }));
     svg.appendChild(mk('polyline', { points: ls.map(function (r) { return X(r.n).toFixed(1) + ',' + pathY(r.p).toFixed(1); }).join(' '), class: 'k-line' }));
     ls.forEach(function (r, i) {
@@ -159,31 +166,47 @@
   // --- 結果の字（画面と画像が同じ字を使う） ---
   function diffText(s, r) {
     var d = Math.round(r.b) - Math.round(r.a);   // 図に出ている 2 つの値の引き算と同じ数にする
-    return d ? (d > 0 ? s.x : s.y) + 'のほうが ' + Math.abs(d) + ' ms 短い' : '差は ' + (r.d ? '1 ms 未満' : '0 ms');
+    return d ? (d > 0 ? s.x : s.y) + 'のほうが ' + Math.abs(d) + ' ms 速かった' : '差は ' + (r.d ? '1 ms 未満' : '0 ms');
   }
+  var GUESS_FROM = 30;    // この回数までは差が大きく揺れるので、目安の回数を出さない
   function verdict(r, ended) {
-    if (Calc.kurabeSettled(r)) return r.n + ' 回で決着。偶然とは考えにくい差です';
-    if (ended) return r.n + ' 回では決着つかず。偶然かもしれない差です';
+    if (Calc.kurabeSettled(r)) return r.n + ' 回で終了。偶然では出にくい差です';
+    if (ended) return '差があるとは言えません（偶然でも出る差です）';
     var need = Calc.kurabeNeed(r);
-    if (!need) return '今のところ引き分け';
-    if (need <= MAX) return 'この差が続けば、あと ' + (need - r.n) + ' 回で決着しそう';
-    return 'この差だと、決着には' + (need > 1000 ? ' 1,000 回以上' : 'あと ' + (need - r.n) + ' 回') + '。100 回では届かない見込み';
+    if (!need) return '今のところ差なし';
+    if (r.n <= GUESS_FROM) return 'あと ' + (GUESS_FROM + B - r.n) + ' 回で、必要な回数の目安が出ます';
+    return '今の差のままなら、合計 ' + (need > 1000 ? '1,000 回以上' : need + ' 回') + 'が目安' + (need > MAX ? '（100 回で終了）' : '');
+  }
+  /** 差の幅。r.range は 2 つ目 − 1 つ目 の下と上（ms） */
+  function rangeText(s, r) {
+    var q = r.range;
+    if (!q) return '';
+    if (q[0] >= 0 || q[1] <= 0) {
+      var lo = Math.min(Math.abs(q[0]), Math.abs(q[1])), hi = Math.max(Math.abs(q[0]), Math.abs(q[1]));
+      return (q[1] > 0 ? s.x : s.y) + 'が ' + lo + '〜' + hi + ' ms 速い';
+    }
+    var y = Math.round(r.b) < Math.round(r.a);   // 結論の文と同じ側の名前で書く
+    return (y ? s.y : s.x) + 'が ' + (y ? -q[0] : q[1]) + ' ms 速い〜' + (y ? q[1] : -q[0]) + ' ms 遅い';
   }
   function render(drop) {
     var n = names(), s = view || { x: n[0], y: n[1], trials: trials, looks: looks }, r = s.looks[s.looks.length - 1];
     root.classList.toggle('viewing', !!view);
     $('k-play').hidden = !!view;
     drawHills(s, drop === true && !view);
-    $('k-kicker').textContent = view ? (view.shared ? '受け取った実験・' : '') + s.x + ' と ' + s.y : '';
+    $('k-kicker').textContent = view ? (view.shared ? '共有された結果・' : '') + s.x + ' と ' + s.y : '';
     $('k-kicker').hidden = !view;
     $('k-diff').textContent = r ? diffText(s, r) : '';
     $('k-next').textContent = r ? verdict(r, !!view) : 'あと ' + (B - trials.length) + ' 回で最初の結果';
     $('k-next').classList.toggle('settled', !!view && Calc.kurabeSettled(r));
     $('k-prob').hidden = $('k-count').hidden = !r;
+    $('k-range-row').hidden = true;
     if (r) {
       $('k-count').textContent = r.n + ' 回（' + r.n / 2 + ' 回ずつ）の反応時間';
+      if (r.range === undefined) r.range = Calc.kurabeRange(s.trials.slice(0, r.n), r);
+      $('k-range').textContent = rangeText(s, r);
+      $('k-range-row').hidden = !r.range;
       $('k-p').textContent = Calc.kurabePct(r.p);
-      drawPath(s.looks);
+      drawPath(s.looks, !!view);
     }
     status.textContent = trials.length ? trials.length + ' / ' + MAX + ' 回' : '';
     renderActions();
@@ -192,18 +215,23 @@
   // --- ボタン ---
   function renderActions() {
     var canEnd = !view && atLook;
-    $('k-end').hidden = !canEnd;
+    $('k-end').hidden = !canEnd || sameName();
+    $('k-restart').hidden = !trials.length;
     $('k-done').hidden = !view;
     if (!view) return;
     $('k-share').hidden = $('k-copy').hidden = $('k-image').hidden = !!view.shared;
     if (typeof navigator.share !== 'function') $('k-share').hidden = true;
-    $('k-new').textContent = view.shared ? '自分もやってみる' : saved.cur ? '実験の続きへ' : '次の実験へ';
+    $('k-new').textContent = view.shared ? '自分も測る' : saved.cur ? '続きを測る' : '新しく測る';
     $('k-msg').textContent = '';
   }
   function shareUrl() { return location.origin + location.pathname + Calc.kurabeEncode(view, view.atMs); }
-  function shareTitle() { return view.x + 'と' + view.y + 'をくらべた｜反射神経テスト'; }
+  function shareTitle() { return view.x + 'と' + view.y + 'を比較｜反射神経テスト'; }
   function shareText() { var r = view.looks[view.looks.length - 1]; return diffText(view, r) + '。' + verdict(r, true); }
   $('k-end').addEventListener('click', finish);
+  $('k-restart').addEventListener('click', function () {
+    if (!window.confirm('ここまでの ' + trials.length + ' 回を消して、最初から測ります。元に戻せません。よろしいですか？')) return;
+    reset(); save(); rest(); render();
+  });
   $('k-share').addEventListener('click', function () { navigator.share({ title: shareTitle(), text: shareText(), url: shareUrl() }).catch(function () { /* 閉じただけ */ }); });
   $('k-copy').addEventListener('click', function () {
     var url = shareUrl(), done = function () { $('k-msg').textContent = 'リンクをコピーしました。'; };
@@ -231,7 +259,7 @@
     stage.focus({ preventScroll: true });
   });
 
-  // --- 画像 1 枚（くらべたもの・手順・結果） ---
+  // --- 画像 1 枚（条件・手順・結果） ---
   function drawImage(s) {
     var W = 1080, H = 1080, P = 64, cv = document.createElement('canvas'), g = cv.getContext('2d');
     var r = s.looks[s.looks.length - 1], col = ['#1f5f99', '#f2b632'], ink = '#2c2416', mute = '#5f5340';
@@ -258,29 +286,30 @@
     c.ticks.forEach(function (t) { text(t.v + (c.over && t.v === c.hi ? '〜' : ''), t.x, c.mid + 4, 10, 400, mute, 'center'); });
     c.med.forEach(function (m, i) { text([s.x, s.y][i] + ' ' + Math.round(m.v) + ' ms', cw, i ? ch - 2 : 11, 12.5, 700, ink, 'right'); });
     g.restore();
-    text('偶然でもこのくらい差が出る確率', P, 848, 32, 600, ink);
-    text(Calc.kurabePct(r.p), W - P, 854, 60, 800, ink, 'right');
-    text('緑になったらタップ。どちらでやるかは毎回くじ。', P, 918, 28, 400, mute);
-    text(r.n + ' 回（' + r.n / 2 + ' 回ずつ）。数字は真ん中の値。', P, 958, 28, 400, mute);
-    text(location.host + location.pathname, P, 1022, 28, 400, mute);
+    text('偶然でもこのくらい差が出る確率', P, 838, 32, 600, ink);
+    text(Calc.kurabePct(r.p), W - P, 844, 60, 800, ink, 'right');
+    if (r.range) { text('差の幅', P, 900, 32, 600, ink); text(rangeText(s, r), W - P, 900, 32, 700, ink, 'right'); }
+    text('緑になったらタップ。どちらの条件かは毎回ランダム。', P, 954, 28, 400, mute);
+    text(r.n + ' 回（' + r.n / 2 + ' 回ずつ）。時間は中央値。', P, 992, 28, 400, mute);
+    text(location.host + location.pathname, P, 1036, 28, 400, mute);
     return cv;
   }
 
   // --- これまでの実験 ---
   function renderList() {
     var box = $('k-rec'), body = $('k-rec-body');
-    $('k-rec-state').textContent = saved.done.length ? saved.done.length + ' 本' : 'まだありません';
+    $('k-rec-state').textContent = saved.done.length ? saved.done.length + ' 件' : 'まだありません';
     body.replaceChildren();
     $('k-clear').hidden = !saved.done.length;
     if (!box.open) return;
     saved.done.slice().reverse().forEach(function (e) {
       var t = Calc.kurabeUnpack(e.v), r = Calc.kurabeTest(t), li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.className = 'k-item';
-      [['k-item-n', e.x + ' と ' + e.y], ['k-item-d', diffText(e, r)], ['k-item-s', T.fmtDate(e.at) + '・' + r.n + ' 回・' + (Calc.kurabeSettled(r) ? '決着' : '確率 ' + Calc.kurabePct(r.p))]].forEach(function (q) {
+      [['k-item-n', e.x + ' と ' + e.y], ['k-item-d', diffText(e, r)], ['k-item-s', T.fmtDate(e.at) + '・' + r.n + ' 回・' + '確率 ' + Calc.kurabePct(r.p)]].forEach(function (q) {
         var sp = document.createElement('span'); sp.className = q[0]; sp.textContent = q[1]; b.appendChild(sp);
       });
       b.addEventListener('click', function () {
-        if (measuring) { signal.stop(); measuring = false; ready(); }
+        if (measuring) rest();
         view = { x: e.x, y: e.y, trials: t, looks: Calc.kurabeLooks(t), atMs: Date.parse(e.at) };
         render();
         $('k-result').scrollIntoView({ block: 'start' });
@@ -298,17 +327,19 @@
 
   // --- 開いた時・切り替え ---
   function resume() {
-    lockNames(trials.length > 0);
+    $('k-presets').hidden = trials.length > 0;
+    lastMs = 0;
     atLook = trials.length > 0 && trials.length % B === 0;
-    if (atLook) setStage('look', trials.length + ' 回おわり', 'タップで次の 10 回へ');
-    else ready();
+    rest();
     renderList();
   }
+  var FIVE_TEXT = $('subtitle').textContent;
   function setMode(kurabe) {
-    if (measuring) { signal.stop(); measuring = false; ready(); }
+    if (measuring) rest();
     root.hidden = !kurabe;
     $('five').hidden = kurabe;
     document.body.classList.toggle('kurabe-on', kurabe);
+    $('subtitle').textContent = kurabe ? '2 つの条件で反応時間を測り、差が偶然かどうかを確率で出します。' : FIVE_TEXT;
     $('mode-five').setAttribute('aria-pressed', String(!kurabe));
     $('mode-kurabe').setAttribute('aria-pressed', String(kurabe));
   }
@@ -322,5 +353,5 @@
   render();
   setMode(!!got || !!saved.cur || location.hash === '#kurabe');
   // 読み込んだファイルの後は、保存されている物に合わせる
-  window.HanshaKurabe = { reload: function () { signal.stop(); measuring = false; view = null; load(); resume(); render(); } };
+  window.HanshaKurabe = { reload: function () { view = null; load(); resume(); render(); } };
 })();

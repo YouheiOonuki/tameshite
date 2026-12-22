@@ -1,4 +1,4 @@
-// 反射神経テスト「2つをくらべる」（yorozu-plans Q-2440）: くじ・確率・あと何回・保存・URL・画面の決まり
+// 反射神経テスト「2条件を比較」（yorozu-plans Q-2440）: 順番・確率・差の幅・あと何回・保存・URL・画面の決まり
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,7 +18,7 @@ function maker(seed) {
   };
 }
 
-test('くじ: 10 回の中に 5 回ずつ。どの位置も半々に近い', () => {
+test('順番: 10 回の中に 5 回ずつ。どの位置も半々に近い', () => {
   const rnd = C.seededRandom(7), at = new Array(10).fill(0);
   for (let i = 0; i < 20000; i++) {
     const o = C.kurabeOrder(rnd);
@@ -82,6 +82,34 @@ test('大きな違い（40 ms）が在れば、100 回までに 9 割以上が�
   assert.ok(settled >= 180, String(settled));
 });
 
+test('差の幅: 本当の差（0・20・40 ms）を 98% 以上の割合で含み、0 を含むかは 1% の線と一致する', () => {
+  const make = maker(17);
+  let miss = 0, n = 0;
+  for (const shift of [0, 20, 40]) for (const len of [20, 40, 100]) for (let i = 0; i < 100; i++) {
+    const t = make(len, shift), r = C.kurabeTest(t, 999), q = C.kurabeRange(t, r, 499);
+    if (!q) { assert.ok(len < 40); continue; }
+    assert.ok(q[0] <= q[1]);
+    assert.equal(q[0] <= 0 && q[1] >= 0, !C.kurabeSettled(r));
+    n++;
+    if (shift < q[0] || shift > q[1]) miss++;
+  }
+  assert.ok(miss <= n * 0.02, miss + ' / ' + n);
+});
+
+test('差の幅: 逆にすると符号が逆、回数を増やすと狭くなる、10 回だけでは出さない', () => {
+  const make = maker(23), t = make(20, 0);
+  assert.equal(C.kurabeRange(t.slice(0, 10), C.kurabeTest(t.slice(0, 10))), null);
+  const width = (len) => { let s = 0; for (let i = 0; i < 20; i++) { const u = make(len, 10), q = C.kurabeRange(u, C.kurabeTest(u, 999), 499); s += q[1] - q[0]; } return s; };
+  assert.ok(width(100) < width(20) * 0.6);
+  const u = make(40, 15), flip = u.map(([c, v]) => [1 - c, v]), a = C.kurabeRange(u, C.kurabeTest(u)), b = C.kurabeRange(flip, C.kurabeTest(flip));
+  assert.ok(Math.abs(a[0] + b[1]) <= 6 && Math.abs(a[1] + b[0]) <= 6, a + ' ' + b);
+});
+
+test('同じ名前 2 つは読まない', () => {
+  const t = maker(9)(10, 0);
+  assert.equal(C.kurabeDecode(C.kurabeEncode({ x: '右手', y: '右手', trials: t }, 0)), null);
+});
+
 test('同じ値なら同じ確率（開き直しても、受け取った人の画面でも）', () => {
   const t = maker(3)(40, 15);
   assert.equal(C.kurabeTest(t).p, C.kurabeTest(C.kurabeUnpack(C.kurabePack(t))).p);
@@ -106,7 +134,7 @@ test('URL: 名前・全部の回・日時が往復する。壊れた物・5 回�
   assert.equal(C.shareDecode('hansha', h), null);   // 5 回の結果とは読み違えない
 });
 
-test('保存: 進行中と終わった実験をそろえる。くじの順番と合わない途中・壊れた物は捨てる', () => {
+test('保存: 進行中と終わった実験をそろえる。順番と合わない途中・壊れた物は捨てる', () => {
   const full = maker(4)(20, 0), order = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1], at = '2026-12-23T00:00:00.000Z';
   const cur = { x: '右手', y: '左手', v: C.kurabePack(full.concat([[0, 250], [1, 260]])), order };
   assert.deepEqual(C.normKurabe({ cur, done: [] }).cur, cur);
@@ -129,7 +157,7 @@ test('図: 1 つ目は軸の上、2 つ目は下。点は枠の中に収まり�
 test('画面: 式の名前を出さず、体の事を言い切らず、名前は字としてだけ入れる', () => {
   const s = read('hansha/kurabe.js'), html = read('hansha/index.html');
   assert.doesNotMatch(s, /innerHTML|insertAdjacentHTML/);
-  for (const f of [s, html]) assert.doesNotMatch(f, /検定|有意|p 値|速くな|遅くな|升|送る/);
+  for (const f of [s, html]) assert.doesNotMatch(f, /検定|有意|p 値|速くな|遅くな|升|送る|くじ|くらべ|決着|真ん中の値、|早すぎ|実験へ|受け取/);
   assert.match(html, /id="k-x"[^>]*value="右手"/);
   assert.match(html, /id="k-y"[^>]*value="左手"/);
   assert.ok(html.indexOf('signal.js') < html.indexOf('./hansha.js') && html.indexOf('./hansha.js') < html.indexOf('kurabe.js'));
