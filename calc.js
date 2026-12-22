@@ -98,42 +98,6 @@
     return Math.sqrt(2 * (d / 100) / G) * 1000;
   }
 
-  // ===== 記憶力（数字の順番） =====
-  var KIOKU_START = 3, KIOKU_MAX = 12, KIOKU_TRIES = 2;
-
-  /** 数字の列を作る（rand は 0 以上 1 未満を返す関数）。同じ数字が続かないようにする */
-  function kiokuDigits(len, rand) {
-    var out = [];
-    var guard = 0;
-    while (out.length < len && guard++ < 10000) {
-      var d = Math.min(9, Math.floor(rand() * 10));
-      if (out.length && out[out.length - 1] === d) continue;
-      out.push(d);
-    }
-    return out;
-  }
-
-  /** 答え合わせ（reverse なら逆から答える） */
-  function kiokuCheck(digits, answer, reverse) {
-    var want = reverse ? digits.slice().reverse() : digits;
-    var got = String(answer).replace(/[^0-9]/g, '');
-    return got === want.join('');
-  }
-
-  /** 1 問答えたあとの状態。state = { len, tries: その長さでまちがえた数, best: 正解した一番長い長さ（0 は無し）, done } */
-  function kiokuNext(state, correct) {
-    var s = { len: state.len, tries: state.tries, best: state.best, done: false };
-    if (correct) {
-      s.best = Math.max(s.best, s.len);
-      s.tries = 0;
-      if (s.len >= KIOKU_MAX) s.done = true; else s.len += 1;
-    } else {
-      s.tries += 1;
-      if (s.tries >= KIOKU_TRIES) s.done = true;
-    }
-    return s;
-  }
-
   // ===== 老眼チェック（画面の実寸） =====
   // クレジットカード・キャッシュカードなどの ID-1 の大きさ（ISO/IEC 7810。85.60 × 53.98 mm）
   var CARD_W_MM = 85.60, CARD_H_MM = 53.98;
@@ -186,12 +150,6 @@
         var m = num(r.median), a = num(r.mean), b = num(r.best);
         if (!at || !(m > 0 && m < 5000) || !(a > 0 && a < 5000) || !(b > 0 && b < 5000)) return null;
         return { at: at, median: Math.round(m), mean: Math.round(a), best: Math.round(b), input: ['key', 'mouse', 'touch', 'pen'].indexOf(r.input) >= 0 ? r.input : 'touch' };
-      }),
-      kioku: normList(d.kioku, function (r) {
-        var at = isoDate(r.at);
-        var b = num(r.best);
-        if (!at || !(Math.floor(b) === b && b >= 0 && b <= KIOKU_MAX)) return null;
-        return { at: at, best: b, reverse: r.reverse === true };
       }),
       roogan: normList(d.roogan, function (r) {
         var at = isoDate(r.at);
@@ -252,10 +210,9 @@
   }
   function timeOf(p) { var t = intIn(p.t, SHARE_T_MIN, SHARE_T_MAX); return t === null ? null : t * 1000; }
 
-  /** 結果 → 「#」から始まる文字列。test は 'hansha' | 'kioku' | 'mimi'、r は記録と同じ形、atMs は結果が出た日時 */
+  /** 結果 → 「#」から始まる文字列。test は 'hansha' | 'mimi'、r は記録と同じ形、atMs は結果が出た日時 */
   function shareEncode(test, r, atMs) {
     if (test === 'hansha') return withTime(['m=' + r.median, 'a=' + r.mean, 'b=' + r.best, 'i=' + (INPUT_CODES[r.input] || 't')], atMs);
-    if (test === 'kioku') return withTime(['k=' + r.best, 'o=' + (r.reverse ? 'r' : 'f')], atMs);
     if (test === 'mimi') return withTime(['hz=' + (r.highest || 0)].concat(r.falseAlarm ? ['f=1'] : []), atMs);
     throw new Error('unknown test ' + test);
   }
@@ -268,11 +225,6 @@
       var input = Object.keys(INPUT_CODES).filter(function (k) { return INPUT_CODES[k] === p.i; })[0] || 'touch';
       return { median: m, mean: a, best: b, input: input, atMs: timeOf(p) };
     }
-    if (test === 'kioku') {
-      var k = intIn(p.k, 0, KIOKU_MAX);
-      if (k === null || (k > 0 && k < KIOKU_START) || (p.o !== 'f' && p.o !== 'r')) return null;
-      return { best: k, reverse: p.o === 'r', atMs: timeOf(p) };
-    }
     if (test === 'mimi') {
       var hz = intIn(p.hz, 0, 20000);
       if (hz === null || (hz !== 0 && TEST_FREQS.indexOf(hz) < 0)) return null;
@@ -280,21 +232,19 @@
     }
     return null;
   }
-  /** 結果の種類（着地ページと OG 画像の名前）。反射は中央値の 50 ms の帯、記憶はけた数、耳は聞こえた一番高い音 */
+  /** 結果の種類（着地ページと OG 画像の名前）。反射は中央値の 50 ms の帯、耳は聞こえた一番高い音 */
   function shareKind(test, r) {
     if (test === 'hansha') {
       var band = HANSHA_BANDS[0];
       HANSHA_BANDS.forEach(function (x) { if (r.median >= x) band = x; });
       return String(r.median < 150 ? 100 : band);
     }
-    if (test === 'kioku') return String(r.best);
     if (test === 'mimi') return String(r.highest || 0);
     throw new Error('unknown test ' + test);
   }
   /** 種類の一覧（着地ページと OG 画像を作る tools/build-share.mjs が使う。それぞれ 12 以内） */
   function shareKinds(test) {
     if (test === 'hansha') return HANSHA_BANDS.map(String);
-    if (test === 'kioku') { var ks = ['0']; for (var i = KIOKU_START; i <= KIOKU_MAX; i++) ks.push(String(i)); return ks; }
     if (test === 'mimi') return ['0'].concat(TEST_FREQS.map(String));
     return [];
   }
@@ -302,7 +252,6 @@
   function shareKindLabel(test, kind) {
     var n = Number(kind);
     if (test === 'hansha') return n === 100 ? '中央値 150 ms 未満' : n === 400 ? '中央値 400 ms 以上' : '中央値 ' + n + '〜' + (n + 49) + ' ms';
-    if (test === 'kioku') return n === 0 ? KIOKU_START + ' けたで 2 回まちがい' : n + ' けた';
     if (test === 'mimi') return n === 0 ? '8,000 Hz から聞こえない' : n.toLocaleString('en-US') + ' Hz まで聞こえた';
     return '';
   }
@@ -353,7 +302,6 @@
     playableFreqs: playableFreqs, mimiPlan: mimiPlan, mimiResult: mimiResult,
     HANSHA_TRIALS: HANSHA_TRIALS, HANSHA_TOO_FAST: HANSHA_TOO_FAST, HANSHA_WAIT_MIN: HANSHA_WAIT_MIN, HANSHA_WAIT_MAX: HANSHA_WAIT_MAX,
     hanshaWait: hanshaWait, hanshaJudge: hanshaJudge, hanshaSummary: hanshaSummary, rulerMs: rulerMs, G: G,
-    KIOKU_START: KIOKU_START, KIOKU_MAX: KIOKU_MAX, KIOKU_TRIES: KIOKU_TRIES, kiokuDigits: kiokuDigits, kiokuCheck: kiokuCheck, kiokuNext: kiokuNext,
     CARD_W_MM: CARD_W_MM, CARD_H_MM: CARD_H_MM, CSS_PX_PER_MM: CSS_PX_PER_MM, SCALE_MIN: SCALE_MIN, SCALE_MAX: SCALE_MAX,
     pxPerMmFromCard: pxPerMmFromCard, normScale: normScale, mmToPt: mmToPt,
     ROOGAN_SIZES: ROOGAN_SIZES, normNearCm: normNearCm,

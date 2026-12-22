@@ -24,7 +24,7 @@
 
   function $(id) { return document.getElementById(id); }
 
-  // --- 記録: tameshite_records に { mimi: [], hansha: [], kioku: [], roogan: [] } ---
+  // --- 記録: tameshite_records に { mimi: [], hansha: [], roogan: [] } ---
   function records() { return Calc.normRecords(store.get('records')); }
   function addRecord(kind, rec) {
     var all = records();
@@ -85,7 +85,7 @@
   }
 
   // --- ファイルへの書き出し・読み込み（README「ツールを追加するとき」20。決定 D31） ---
-  // このサイトの 4 つのテストの記録と画面の実寸をまとめて 1 つのファイルにする（data は保存と同じ形: { records, scale }）
+  // このサイトの 3 つのテストの記録と画面の実寸をまとめて 1 つのファイルにする（data は保存と同じ形: { records, scale }）
   var TOOL = 'tameshite';
   function backupSetup(o) {
     var msg = $('rec-msg');
@@ -96,7 +96,7 @@
       a.download = Calc.backupFileName(TOOL);
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      msg.textContent = 'ファイルに書き出しました（4 つのテストの記録をまとめて）。機種変更のときは、新しい端末で「ファイルから読み込む」を押してください。';
+      msg.textContent = 'ファイルに書き出しました（3 つのテストの記録をまとめて）。機種変更のときは、新しい端末で「ファイルから読み込む」を押してください。';
     });
     $('rec-import').addEventListener('click', function () { $('rec-file').click(); });
     $('rec-file').addEventListener('change', function () {
@@ -126,7 +126,7 @@
   // --- 共有される結果（yorozu-plans K124・企画書 60）。カードは share-card.js、URL の中身は calc.js の shareEncode ---
   // URL は結果の種類ごとの着地ページ（<テスト>/s/<種類>.html。OG 画像だけが違い、開くとすぐテストの画面へ移る）＋「#」以降に結果
   var SITE = 'https://yorozu-craft.com/tameshite/';
-  var LABELS = { hansha: '反射神経テスト', kioku: '記憶力テスト', mimi: 'モスキート音テスト' };
+  var LABELS = { hansha: '反射神経テスト', mimi: 'モスキート音テスト' };
   function shareUrl(test, r, atMs) {
     return window.ShareCard.link(SITE + test + '/s/' + Calc.shareKind(test, r) + '.html', Calc.shareEncode(test, r, atMs));
   }
