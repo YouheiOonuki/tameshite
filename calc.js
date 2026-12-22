@@ -256,6 +256,178 @@
     return '';
   }
 
+  // ===== 2つをくらべる（反射神経。yorozu-plans Q-2440・D2094） =====
+  // 10 回を 1 組にして、組の中で 5 回ずつをくじで混ぜる。結果を見るのは 10 回ごと、100 回で終わり（見るのは最大 10 回）。
+  // 「偶然でもこのくらい差が出る確率」は、同じ値のまま組ごとにくじを引き直したとき、真ん中の値の差が今の差以上になる割合（両側）。
+  // 決着の線 1%: 10 回とも見ても、違いが無いのに決着する割合が全体で 5% ほどに収まる値（tests/kurabe.test.js が作り物の実験で確かめる）
+  var KURABE_BLOCK = 10, KURABE_MAX = 100, KURABE_LINE = 0.01, KURABE_DRAWS = 9999;
+  var KURABE_TOO_SLOW = 3000;   // これより遅い回は、よそ見とみなしてやり直す
+  var KURABE_NAME_MAX = 10, KURABE_DONE_MAX = 50;
+  var KURABE_Z = 2.576;         // 1%（両側）に当たる、ばらつきの何倍か（標準正規分布）
+
+  /** 10 回分の順番（0 と 1 が 5 つずつ）をくじで決める */
+  function kurabeOrder(rnd) {
+    var o = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1];
+    for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = o[i]; o[i] = o[j]; o[j] = t; }
+    return o;
+  }
+  /** 種から作る乱数（同じ値なら同じ確率を出すため。開き直しても、受け取った人の画面でも変わらない） */
+  function seededRandom(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function trialsSeed(trials) {
+    var h = 2166136261;
+    trials.forEach(function (t) { h = Math.imul(h ^ (t[1] * 2 + t[0]), 16777619); });
+    return h >>> 0;
+  }
+  function valuesOf(trials, c) { return trials.filter(function (t) { return t[0] === c; }).map(function (t) { return t[1]; }); }
+
+  /**
+   * 差と確率。trials は [[0|1, ms], …]（組がそろった 10 の倍数）
+   * @returns {{n, a, b, d, p, spread}} a・b: 真ん中の値、d = b − a、spread: 引き直した差のばらつき（二乗平均の平方根）
+   */
+  function kurabeTest(trials, draws) {
+    var n = trials.length, half = n / 2;
+    var a = median(valuesOf(trials, 0)), b = median(valuesOf(trials, 1)), d = b - a;
+    var idx = trials.map(function (_, i) { return i; }).sort(function (x, y) { return trials[x][1] - trials[y][1]; });
+    var sorted = idx.map(function (i) { return trials[i][1]; });
+    var lab = new Uint8Array(n), lo = Math.floor((half - 1) / 2), hi = Math.floor(half / 2);
+    var hit = 0, sq = 0, total = 0;
+    function count() {
+      var c0 = 0, c1 = 0, s0 = 0, s1 = 0;
+      for (var k = 0; k < n; k++) {
+        if (lab[idx[k]]) { if (c1 === lo) s1 += sorted[k]; if (c1 === hi) s1 += sorted[k]; c1++; }
+        else { if (c0 === lo) s0 += sorted[k]; if (c0 === hi) s0 += sorted[k]; c0++; }
+      }
+      var e = (s1 - s0) / 2;
+      if (Math.abs(e) >= Math.abs(d) - 1e-9) hit++;
+      sq += e * e; total++;
+    }
+    if (n === KURABE_BLOCK) {
+      // 1 組だけなら 252 通りを全部数える
+      for (var m = 0; m < 1024; m++) {
+        var bits = 0;
+        for (var q = 0; q < 10; q++) { lab[q] = (m >> q) & 1; bits += lab[q]; }
+        if (bits === 5) count();
+      }
+      return { n: n, a: a, b: b, d: d, p: hit / total, spread: Math.sqrt(sq / total) };
+    }
+    var rnd = seededRandom(trialsSeed(trials)), N = draws || KURABE_DRAWS;
+    for (var i = 0; i < n; i++) lab[i] = i % KURABE_BLOCK < 5 ? 0 : 1;
+    for (var r = 0; r < N; r++) {
+      for (var s = 0; s < n; s += KURABE_BLOCK) {
+        for (var u = KURABE_BLOCK - 1; u > 0; u--) { var j = Math.floor(rnd() * (u + 1)), t = lab[s + u]; lab[s + u] = lab[s + j]; lab[s + j] = t; }
+      }
+      count();
+    }
+    return { n: n, a: a, b: b, d: d, p: (hit + 1) / (N + 1), spread: Math.sqrt(sq / total) };
+  }
+  /** 今の差とばらつきが続いたとき、決着までに要る合計の回数（10 の倍数に切り上げ）。差が 0 なら null。ばらつきは回数の平方根に反比例して縮む */
+  function kurabeNeed(r) {
+    if (!r.d) return null;
+    var x = KURABE_Z * r.spread / Math.abs(r.d);
+    return Math.max(r.n + KURABE_BLOCK, Math.ceil(r.n * x * x / KURABE_BLOCK) * KURABE_BLOCK);
+  }
+  /** 10 回ごとの結果の並び */
+  function kurabeLooks(trials) {
+    var out = [];
+    for (var n = KURABE_BLOCK; n <= trials.length; n += KURABE_BLOCK) out.push(kurabeTest(trials.slice(0, n)));
+    return out;
+  }
+  function kurabeSettled(r) { return !!r && r.p < KURABE_LINE; }
+  /** 確率の表示。10% 未満は小数 1 桁で切り捨て（1% の線の上下が、表示でも食い違わない） */
+  function kurabePct(p) {
+    if (p < 0.001) return '0.1% 未満';
+    return p < 0.1 ? (Math.floor(p * 1000 + 1e-9) / 10).toFixed(1) + '%' : Math.round(p * 100) + '%';
+  }
+
+  /** 2 つの山の点の位置。1 つ目は横の軸から上へ、2 つ目は下へ積む。遠い値は右の端にまとめる（over が true） */
+  function kurabeChart(trials, w, h) {
+    var ms = trials.map(function (t) { return t[1]; });
+    var lo = 150, hi = 450;
+    if (ms.length) {
+      lo = Math.floor(Math.min.apply(null, ms) / 50) * 50;
+      hi = Math.max(lo + 200, Math.min(Math.ceil((Math.max.apply(null, ms) + 1) / 50) * 50, Math.ceil(median(ms) * 1.7 / 50) * 50));
+    }
+    var bins = 30, bw = (hi - lo) / bins, stack = [new Array(bins).fill(0), new Array(bins).fill(0)];
+    var over = false, mid = h / 2, gap = 11;
+    var dots = trials.map(function (t) {
+      var k = Math.floor((t[1] - lo) / bw);
+      if (k >= bins) { k = bins - 1; over = true; }
+      return { c: t[0], k: k, s: stack[t[0]][k]++ };
+    });
+    var top = Math.max.apply(null, stack[0].concat(stack[1], [1]));
+    var size = Math.min(w / bins, (mid - gap - 2) / top);
+    dots.forEach(function (o) {
+      o.x = (o.k + 0.5) * w / bins;
+      o.y = mid + (o.c ? 1 : -1) * (gap + (o.s + 0.5) * size);
+    });
+    var step = hi - lo > 500 ? 200 : hi - lo > 250 ? 100 : 50, ticks = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push({ v: v, x: (v - lo) / (hi - lo) * w });
+    return {
+      w: w, h: h, mid: mid, gap: gap, r: size * 0.46, dots: dots, ticks: ticks, lo: lo, hi: hi, over: over,
+      med: [0, 1].map(function (c) { var m = median(valuesOf(trials, c)); return isFinite(m) ? { v: m, x: Math.min(w, (m - lo) / (hi - lo) * w) } : null; }),
+    };
+  }
+
+  /** くらべるものの名前。制御文字と、字の向きを変える記号は落とす */
+  function kurabeName(v) {
+    return typeof v === 'string' ? Array.from(v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').trim()).slice(0, KURABE_NAME_MAX).join('') : '';
+  }
+  // 1 回を 3 文字（ms × 2 ＋ どちらか、36 進）にする。保存と URL が同じ形
+  function kurabePack(trials) { return trials.map(function (t) { return ('00' + (t[1] * 2 + t[0]).toString(36)).slice(-3); }).join(''); }
+  /** 読めない・範囲の外・組の中が 5 回ずつでないなら null。partial なら最後の組は途中でよい */
+  function kurabeUnpack(s, partial) {
+    if (typeof s !== 'string' || !/^[0-9a-z]*$/.test(s) || s.length % 3 || s.length > KURABE_MAX * 3) return null;
+    var out = [];
+    for (var i = 0; i < s.length; i += 3) {
+      var v = parseInt(s.slice(i, i + 3), 36), ms = v >> 1;
+      if (ms < HANSHA_TOO_FAST || ms > KURABE_TOO_SLOW) return null;
+      out.push([v & 1, ms]);
+    }
+    for (var b = 0; b < out.length; b += KURABE_BLOCK) {
+      var g = out.slice(b, b + KURABE_BLOCK), ones = valuesOf(g, 1).length;
+      if (g.length === KURABE_BLOCK ? ones !== 5 : !partial || ones > 5 || g.length - ones > 5) return null;
+    }
+    return out;
+  }
+  function kurabeNormOne(r) {
+    if (!r || typeof r !== 'object') return null;
+    var x = kurabeName(r.x), y = kurabeName(r.y), at = isoDate(r.at), t = kurabeUnpack(r.v);
+    return x && y && at && t && t.length ? { at: at, x: x, y: y, v: r.v } : null;
+  }
+  /** 保存の形 { cur, done }。cur は進行中（order は今の組の順番）、done は終わった実験（古い→新しい） */
+  function normKurabe(d) {
+    d = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+    var c = d.cur && typeof d.cur === 'object' ? d.cur : null, cur = null;
+    if (c) {
+      var x = kurabeName(c.x), y = kurabeName(c.y), t = kurabeUnpack(c.v, true);
+      var o = Array.isArray(c.order) && c.order.length === KURABE_BLOCK && c.order.every(function (q) { return q === 0 || q === 1; }) && c.order.filter(Boolean).length === 5 ? c.order.slice() : null;
+      // 途中の組は、くじの順番と済んだ回が合っていること
+      if (x && y && t && o && t.slice(Math.floor(t.length / KURABE_BLOCK) * KURABE_BLOCK).every(function (q, i) { return q[0] === o[i]; })) cur = { x: x, y: y, v: c.v, order: o };
+    }
+    return { cur: cur, done: (Array.isArray(d.done) ? d.done : []).map(kurabeNormOne).filter(Boolean).slice(-KURABE_DONE_MAX) };
+  }
+  /** 実験 → 「#」から始まる文字列（名前 2 つ・全部の回・日時） */
+  function kurabeEncode(e, atMs) {
+    return withTime(['x=' + encodeURIComponent(e.x), 'y=' + encodeURIComponent(e.y), 'v=' + kurabePack(e.trials)], atMs);
+  }
+  function kurabeDecode(hash) {
+    var p = {};
+    String(hash || '').replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = kv.slice(i + 1); });
+    if (!p.v || !p.x || !p.y) return null;
+    var x, y;
+    try { x = kurabeName(decodeURIComponent(p.x)); y = kurabeName(decodeURIComponent(p.y)); } catch (e) { return null; }
+    var t = kurabeUnpack(p.v);
+    return x && y && t && t.length ? { x: x, y: y, trials: t, atMs: timeOf(p) } : null;
+  }
+
   // --- バックアップファイル（README「ツールを追加するとき」20。決定 D31） ---
   // 形式: { tool, version, exportedAt, data }。data はブラウザに保存しているものと同じ形
   var BACKUP_VERSION = 1;
@@ -306,6 +478,9 @@
     pxPerMmFromCard: pxPerMmFromCard, normScale: normScale, mmToPt: mmToPt,
     ROOGAN_SIZES: ROOGAN_SIZES, normNearCm: normNearCm,
     REC_MAX: REC_MAX, normRecords: normRecords, recordChart: recordChart,
+    KURABE_BLOCK: KURABE_BLOCK, KURABE_MAX: KURABE_MAX, KURABE_LINE: KURABE_LINE, KURABE_TOO_SLOW: KURABE_TOO_SLOW, KURABE_NAME_MAX: KURABE_NAME_MAX,
+    kurabeOrder: kurabeOrder, seededRandom: seededRandom, kurabeTest: kurabeTest, kurabeNeed: kurabeNeed, kurabeLooks: kurabeLooks, kurabeSettled: kurabeSettled, kurabePct: kurabePct,
+    kurabeChart: kurabeChart, kurabeName: kurabeName, kurabePack: kurabePack, kurabeUnpack: kurabeUnpack, normKurabe: normKurabe, kurabeEncode: kurabeEncode, kurabeDecode: kurabeDecode,
     backupFileName: backupFileName, buildBackup: buildBackup, parseBackup: parseBackup,
     HANSHA_BANDS: HANSHA_BANDS, shareEncode: shareEncode, shareDecode: shareDecode, shareKind: shareKind, shareKinds: shareKinds, shareKindLabel: shareKindLabel,
   };
