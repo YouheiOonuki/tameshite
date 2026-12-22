@@ -105,12 +105,14 @@ test('記録の正規化: 形の違うもの・範囲外は捨て、最新 30 �
   assert.deepEqual(C.normRecords(null), { mimi: [], hansha: [], roogan: [] });
 });
 
-test('constants: すべての出典に label・url・確認日（CHECKED と同じ）がある', () => {
+test('constants: すべての出典に label・url・確認日がある（CHECKED はいちばん古い確認日）', () => {
   assert.match(CONSTANTS.CHECKED, /^\d{4}-\d{2}-\d{2}$/);
   for (const [key, c] of Object.entries(CONSTANTS.SOURCES)) {
     assert.ok(c.label && c.fact && /^https:\/\//.test(c.url), key);
-    assert.equal(c.checked, CONSTANTS.CHECKED, key);
+    assert.match(c.checked, /^\d{4}-\d{2}-\d{2}$/, key);
+    assert.ok(c.checked >= CONSTANTS.CHECKED, key);
   }
+  assert.equal(Object.values(CONSTANTS.SOURCES).map((c) => c.checked).sort()[0], CONSTANTS.CHECKED);
 });
 
 test('recordChart: 0 件は点なし、1 件は点 1 つ（真ん中）', () => {

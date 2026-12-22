@@ -108,14 +108,27 @@
 
   // --- ④ 赤と緑 ---
   var RG = { red: '赤の側', green: '緑の側', same: '同じくらい' };
+  // 見え方ごとに一般に何を指すか。出典は constants.js の redGreenMeaning（遠くの印を見る検査の表。近くで見た時の表ではない）
+  var RG_MEANS = {
+    red: '近視のめがねの度数が弱いとき、または遠視のめがねの度数が強いときの見え方とされます',
+    green: '近視のめがねの度数が強すぎるときの見え方とされます',
+    same: '度数が合っているときの見え方とされます。目のピント合わせがはたらくと、度数が少しずれていても同じくらいに見えることがあります',
+  };
+  var RG_SOURCE = { name: '日本眼科学会「小児の眼鏡処方に関する手引き」', url: 'https://www.nichigan.or.jp/Portals/0/resources/member/guideline/PrescribingGlasses.pdf' };
+  function showMeaning(v) {
+    var a = document.createElement('a');
+    a.href = RG_SOURCE.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = RG_SOURCE.name;
+    el.rsub.textContent = '眼科で 5 m 先の印を見る検査では、' + RG_MEANS[v] + '（';
+    el.rsub.appendChild(a);
+    el.rsub.appendChild(document.createTextNode('）。この距離に今のめがね（またはめがね無し）が合っているかは、眼科・眼鏡店で確かめてください。'));
+  }
   [].forEach.call(document.querySelectorAll('[data-rg]'), function (b) {
     b.addEventListener('click', function () {
       var v = b.getAttribute('data-rg');
       T.addRecord('roogan', { redGreen: v });
       el.result.textContent = v === 'same' ? '同じくらい' : RG[v] + 'がくっきり';
       bar.set(el.result.textContent);
-      el.rsub.textContent = v === 'same' ? '赤と緑で差はありませんでした。'
-        : '眼科では、赤と緑の見え方の差を、めがね・コンタクトの度数が合っているかを見る手がかりにします。この距離に今のめがね（またはめがね無し）が合っているかは、眼科・眼鏡店で確かめてください。';
+      showMeaning(v);
       renderRecords();
     });
   });
