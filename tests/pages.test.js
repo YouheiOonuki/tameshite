@@ -148,6 +148,19 @@ test('保存キーは tameshite_ で始まる（README 12）', () => {
   for (const t of TESTS) assert.doesNotMatch(read(t + '/' + t + '.js'), /localStorage/, t + ' は common.js の store を使う');
 });
 
+test('老眼チェックの赤と緑: 3 つの選びそれぞれに意味の文・出典のリンク・眼科で確かめる文が在り、診断の言い方をしない', () => {
+  const s = read('roogan/roogan.js');
+  const src = require('../constants.js').SOURCES.redGreenMeaning;
+  assert.ok(s.includes("url: '" + src.url + "'"));   // 画面は constants.js を読まないので、同じ URL かをここで見る
+  assert.ok(read('roogan/guide.html').includes('href="' + src.url + '"'));
+  const means = s.match(/var RG_MEANS = \{([\s\S]*?)\n {2}\};/)[1];
+  for (const k of ['red', 'green', 'same']) assert.match(means, new RegExp('\\b' + k + ": '[^']*とされます"), k);
+  assert.match(means, /red: '近視のめがねの度数が弱いとき/);
+  assert.match(means, /green: '近視のめがねの度数が強すぎるとき/);
+  assert.doesNotMatch(means, /あなた|老眼です|近視です|遠視です/);
+  assert.match(s, /眼科・眼鏡店で確かめてください。/);
+});
+
 test('耳: Web Audio の音量はゲインの上限（TONE_GAIN）だけを使い、ほかの値で音量を上げない', () => {
   const s = read('mimi/mimi.js');
   assert.match(s, /linearRampToValueAtTime\(Calc\.TONE_GAIN/);

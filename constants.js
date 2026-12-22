@@ -70,6 +70,12 @@
         url: 'https://sansuikai.info/blog/%E7%9C%BC%E3%81%AE%E6%A4%9C%E6%9F%BB%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6/50',
         checked: CHECKED,
       },
+      redGreenMeaning: {
+        label: '日本眼科学会「小児の眼鏡処方に関する手引き」（日眼会誌 128 巻 10 号、2024-10-10）の 738〜739 ページ、表 1-Ⅴ-1',
+        fact: '5 m 視力表でのレンズ交換法と同じ手順で行う赤緑試験の例。近視は 赤＞緑 が低矯正、赤＜緑 が過矯正。遠視は 赤＞緑 が過矯正（赤＜緑 の行は無い）。赤＝緑 は完全矯正だが、調節力に応じて一定の幅があり、近視の過矯正・遠視の低矯正でも 赤＝緑 になる',
+        url: 'https://www.nichigan.or.jp/Portals/0/resources/member/guideline/PrescribingGlasses.pdf',
+        checked: '2026-12-22',
+      },
       cardSize: {
         label: 'ISO/IEC 7810 の ID-1（本文は有料）。寸法の文は EU 行政委員会 決定 S2（2009-06-12、官報 C 106 2010-04-24）の 3.2',
         fact: 'ID-1 は高さ 53.98 mm・幅 85.60 mm・厚さ 0.76 mm',
