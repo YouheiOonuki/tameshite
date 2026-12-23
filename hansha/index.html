@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>反射神経テスト｜色が変わったらタップ・5回の中央値をミリ秒で（定規の換算つき）｜ためして</title>
-  <meta name="description" content="画面の色が変わった瞬間にタップして、反応の時間をミリ秒で測る反射神経テスト。5回の中央値・平均・最速を出し、先読みはやり直し。定規でためす方法の換算表つき。記録はこの端末だけ。医療の検査ではありません。">
+  <title>反射神経テスト｜色が変わったらタップ・5回の中央値をミリ秒で（定規の換算つき）｜セルフチェック</title>
+  <meta name="description" content="画面の色が変わった瞬間にタップして、反応の時間をミリ秒で測る反射神経テスト。5回の中央値・平均・最速を出し、先読みはやり直し。定規で測る方法の換算表つき。記録はこの端末だけ。医療の検査ではありません。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/tameshite/hansha/">
 
-  <meta property="og:title" content="反射神経テスト｜ためして">
+  <meta property="og:title" content="反射神経テスト｜セルフチェック">
   <meta property="og:description" content="色が変わったらタップ。5回の中央値をミリ秒で。定規の換算表つき。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/tameshite/hansha/">
@@ -38,7 +38,7 @@
   "inLanguage": "ja",
   "isPartOf": {
     "@type": "WebSite",
-    "name": "ためして（耳・反射・目）",
+    "name": "聴力・反射神経・老眼のセルフチェック",
     "url": "https://yorozu-craft.com/tameshite/"
   }
 }
@@ -55,7 +55,7 @@
 <body class="play-page">
 
   <header class="app-header">
-    <p class="crumb"><a href="../">ためして（耳・反射・目）</a></p>
+    <p class="crumb"><a href="../">聴力・反射神経・老眼のセルフチェック</a></p>
     <h1>反射神経テスト</h1>
     <p class="subtitle" id="subtitle">緑に変わったらすぐタップ。5 回の中央値を出します。記録はこの端末だけ。</p>
   </header>
@@ -85,7 +85,7 @@
     </section>
 
     <details class="card opt" id="ruler">
-      <summary>定規でためす（落ちた長さ → 時間）</summary>
+      <summary>定規で測る（落ちた長さ → 時間）</summary>
       <p class="small">相手が離した 30 cm 定規を、親指と人差し指でつかみます。落ちた長さを入れると時間に直します（空気の抵抗は無視）。</p>
       <div class="field inline-field">
         <label for="ruler-cm">落ちた長さ</label>
@@ -103,8 +103,8 @@
       <div class="btn-row">
         <button type="button" class="btn btn-sub btn-sm" id="rec-export">ファイルに書き出す</button>
         <button type="button" class="btn btn-sub btn-sm" id="rec-import">ファイルから読み込む</button>
-        <button type="button" class="btn btn-sub btn-sm" id="rec-reset">記録を消す</button>
-        <button type="button" class="btn btn-sub btn-sm" data-reset-storage="tameshite_" data-reset-confirm="「ためして」の 3 つのテストすべての記録と実験、画面の実寸の設定を、この端末から消して初期状態に戻します。消した内容は元に戻せません。よろしいですか？">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn btn-sub btn-sm" id="rec-reset">記録を削除</button>
+        <button type="button" class="btn btn-sub btn-sm" data-reset-storage="tameshite_" data-reset-confirm="セルフチェックの 3 つのテストすべての記録と 2 条件の比較の結果、画面の実寸の設定を、この端末から削除して初期状態に戻します。削除したデータは元に戻せません。よろしいですか？">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="rec-file" accept=".json,application/json" hidden>
       <p id="rec-msg" class="small" aria-live="polite"></p>
@@ -150,9 +150,9 @@
         </div>
       </div>
       <details class="card opt" id="k-rec">
-        <summary>これまでの実験: <span class="opt-state" id="k-rec-state">まだありません</span></summary>
+        <summary>これまでの結果: <span class="opt-state" id="k-rec-state">まだありません</span></summary>
         <ul class="k-list" id="k-rec-body"></ul>
-        <button type="button" class="btn btn-sub btn-sm" id="k-clear" hidden>実験の記録を消す</button>
+        <button type="button" class="btn btn-sub btn-sm" id="k-clear" hidden>結果の記録を削除</button>
       </details>
     </section>
 
@@ -163,7 +163,7 @@
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
-        <li><a href="../">ためして</a></li>
+        <li><a href="../">セルフチェック</a></li>
         <li><a href="./guide.html">使い方</a></li>
         <li><a href="../../about.html">運営者情報</a></li>
         <li><a href="../../privacy-policy.html">プライバシーポリシー</a></li>

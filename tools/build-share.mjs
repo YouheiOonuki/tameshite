@@ -27,10 +27,10 @@ export function pages() {
       out.push({
         file: `${t}/s/${k}.html`, image: `${t}/s/${k}.png`,
         stub: marked(stubHtml({
-          title: `${o.name} ${label}｜ためして`, desc: `${o.name}の結果「${label}」。遊びの目安で、医療の検査ではありません。`,
+          title: `${o.name} ${label}｜セルフチェック`, desc: `${o.name}の結果「${label}」。遊びの目安で、医療の検査ではありません。`,
           url: `${SITE}${t}/s/${k}.html`, image: `${SITE}${t}/s/${k}.png`, back: '../', canonical: `${SITE}${t}/`, open: `${o.name}を開く`,
         })),
-        og: ogHtml({ kicker: `ためして｜${o.name}`, big: label, small: o.small, url: `yorozu-craft.com/tameshite/${t}/`, bg: o.bg, fg: o.fg, accent: o.accent }),
+        og: ogHtml({ kicker: `セルフチェック｜${o.name}`, big: label, small: o.small, url: `yorozu-craft.com/tameshite/${t}/`, bg: o.bg, fg: o.fg, accent: o.accent }),
       });
     }
   }

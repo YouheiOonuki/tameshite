@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>老眼チェック｜近くの見え方・字の大きさ・赤緑（画面の実寸をカードで合わせる）｜ためして</title>
+  <title>老眼チェック｜近くの見え方・字の大きさ・赤緑（画面の実寸をカードで合わせる）｜セルフチェック</title>
   <meta name="description" content="スマホで老眼のセルフチェック。カードで画面の実寸を合わせてから、ぼやけ始める距離（近点）、読める一番小さい字、赤と緑の見え方を試します。医療の検査ではありません。気になるときは眼科へ。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/tameshite/roogan/">
 
-  <meta property="og:title" content="老眼チェック｜ためして">
+  <meta property="og:title" content="老眼チェック｜セルフチェック">
   <meta property="og:description" content="カードで画面の実寸を合わせて、近くの見え方・字の大きさ・赤緑を試す。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/tameshite/roogan/">
@@ -38,7 +38,7 @@
   "inLanguage": "ja",
   "isPartOf": {
     "@type": "WebSite",
-    "name": "ためして（耳・反射・目）",
+    "name": "聴力・反射神経・老眼のセルフチェック",
     "url": "https://yorozu-craft.com/tameshite/"
   }
 }
@@ -60,7 +60,7 @@
   </div>
 
   <header class="app-header">
-    <p class="crumb"><a href="../">ためして（耳・反射・目）</a></p>
+    <p class="crumb"><a href="../">聴力・反射神経・老眼のセルフチェック</a></p>
     <h1>老眼チェック</h1>
     <p class="subtitle">近くの見え方をスマホで試す。① から順に。</p>
   </header>
@@ -99,7 +99,7 @@
         <li>字を見ながら画面を目に近づける。</li>
         <li>ぼやけ始めた所で止め、目までを測る。</li>
       </ol>
-      <p class="target" id="near-target" aria-label="見る字">あさがお 3689</p>
+      <p class="target" id="near-target" aria-label="表示する文字">あさがお 3689</p>
       <div class="field inline-field">
         <label for="near-cm">ぼやけ始めた距離</label>
         <input type="number" id="near-cm" inputmode="decimal" min="5" max="200" step="0.5" placeholder="例：30"> cm
@@ -149,8 +149,8 @@
       <div class="btn-row">
         <button type="button" class="btn" id="rec-export">ファイルに書き出す</button>
         <button type="button" class="btn" id="rec-import">ファイルから読み込む</button>
-        <button type="button" class="btn" id="rec-reset">記録を消す</button>
-        <button type="button" class="btn" data-reset-storage="tameshite_" data-reset-confirm="「ためして」の 3 つのテストすべての記録と、画面の実寸の設定を、この端末から消して初期状態に戻します。消した内容は元に戻せません。よろしいですか？">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" id="rec-reset">記録を削除</button>
+        <button type="button" class="btn" data-reset-storage="tameshite_" data-reset-confirm="セルフチェックの 3 つのテストすべての記録と、画面の実寸の設定を、この端末から削除して初期状態に戻します。削除したデータは元に戻せません。よろしいですか？">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="rec-file" accept=".json,application/json" hidden>
       <p id="rec-msg" class="small" aria-live="polite"></p>
@@ -163,7 +163,7 @@
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
-        <li><a href="../">ためして</a></li>
+        <li><a href="../">セルフチェック</a></li>
         <li><a href="./guide.html">使い方</a></li>
         <li><a href="../../about.html">運営者情報</a></li>
         <li><a href="../../privacy-policy.html">プライバシーポリシー</a></li>

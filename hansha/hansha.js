@@ -29,7 +29,7 @@
     onEarly: function () { setStage('bad', 'フライング', 'タップでこの回をやり直し'); },
     onPress: function (j, input) {
       lastInput = input;
-      if (j.kind !== 'ok') { setStage('bad', '先読みかも', Calc.HANSHA_TOO_FAST + ' ms 未満は数えません。タップでやり直し'); return; }
+      if (j.kind !== 'ok') { setStage('bad', 'フライング', Calc.HANSHA_TOO_FAST + ' ms 未満は数えません。タップでやり直し'); return; }
       times.push(j.ms);
       if (times.length >= Calc.HANSHA_TRIALS) return finish(j.ms);
       setStage('', Math.round(j.ms) + ' ms', 'タップで次へ（' + times.length + ' / ' + Calc.HANSHA_TRIALS + '）');

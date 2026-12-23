@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>モスキート音テスト｜何Hzまで聞こえる？高い音の聞こえ（音量の上限つき）｜ためして</title>
+  <title>モスキート音テスト｜何Hzまで聞こえる？高い音の聞こえ（音量の上限つき）｜セルフチェック</title>
   <meta name="description" content="モスキート音（8,000〜20,000Hz）が何Hzまで聞こえるかをブラウザで試すテスト。音量に上限を付け、確認の音で端末の音量を小さく合わせてから始めます。年齢には換算しません。医療の検査ではありません。">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://yorozu-craft.com/tameshite/mimi/">
 
-  <meta property="og:title" content="モスキート音テスト｜何Hzまで聞こえる？｜ためして">
+  <meta property="og:title" content="モスキート音テスト｜何Hzまで聞こえる？｜セルフチェック">
   <meta property="og:description" content="高い音が何Hzまで聞こえるか。音量に上限つき、途中に無音の回を混ぜて答えを確かめます。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://yorozu-craft.com/tameshite/mimi/">
@@ -32,7 +32,7 @@
     "operatingSystem": "All",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
     "inLanguage": "ja",
-    "isPartOf": { "@type": "WebSite", "name": "ためして（耳・反射・目）", "url": "https://yorozu-craft.com/tameshite/" }
+    "isPartOf": { "@type": "WebSite", "name": "聴力・反射神経・老眼のセルフチェック", "url": "https://yorozu-craft.com/tameshite/" }
   }
   </script>
 
@@ -47,7 +47,7 @@
 <body class="play-page">
 
   <header class="app-header">
-    <p class="crumb"><a href="../">ためして（耳・反射・目）</a></p>
+    <p class="crumb"><a href="../">聴力・反射神経・老眼のセルフチェック</a></p>
     <h1>モスキート音テスト</h1>
     <p class="subtitle">高い音が何 Hz まで聞こえるか。記録はこの端末だけ。</p>
   </header>
@@ -55,13 +55,13 @@
   <main class="app-main">
     <p class="caution">これは遊びの目安で、医療の検査ではありません。気になるときは眼科・耳鼻科へ。</p>
 
-    <section class="card" aria-label="鳴らす前に">
+    <section class="card" aria-label="再生する前に">
       <ul class="warn">
         <li>端末の音量を小さくしてから始める。イヤホンは耳から少し離して。</li>
         <li><strong>聞こえなくても端末の音量は上げない</strong>（高い音は聞こえなくても鳴っています）。</li>
       </ul>
       <div class="btn-row">
-        <button type="button" class="btn btn-sub" id="check">① 確認の音（1,000 Hz）を鳴らす</button>
+        <button type="button" class="btn btn-sub" id="check">① 確認音（1,000 Hz）を再生</button>
       </div>
       <p class="small">確認の音が「小さく聞こえる」くらいに端末の音量を合わせます。</p>
       <ul class="warn">
@@ -78,7 +78,7 @@
         <button type="button" class="btn" id="yes">聞こえた</button>
         <button type="button" class="btn btn-sub" id="no">聞こえない</button>
       </div>
-      <p class="center"><button type="button" class="btn btn-sub btn-sm" id="again">もう一度鳴らす</button>
+      <p class="center"><button type="button" class="btn btn-sub btn-sm" id="again">もう一度再生</button>
         <button type="button" class="btn btn-sub btn-sm" id="stop">やめる</button></p>
       <p class="small center">どの高さかは終わってから出します。途中で 1 回、音を出さない回があります。</p>
     </section>
@@ -94,7 +94,7 @@
     </section>
 
     <details class="card opt" id="manual">
-      <summary>好きな高さを 1 つ鳴らす</summary>
+      <summary>高さを選んで再生</summary>
       <p class="small">音量は上と同じ上限です。</p>
       <div class="freq-grid" id="freqs"></div>
     </details>
@@ -107,8 +107,8 @@
       <div class="btn-row">
         <button type="button" class="btn btn-sub btn-sm" id="rec-export">ファイルに書き出す</button>
         <button type="button" class="btn btn-sub btn-sm" id="rec-import">ファイルから読み込む</button>
-        <button type="button" class="btn btn-sub btn-sm" id="rec-reset">記録を消す</button>
-        <button type="button" class="btn btn-sub btn-sm" data-reset-storage="tameshite_" data-reset-confirm="「ためして」の 3 つのテストすべての記録と、画面の実寸の設定を、この端末から消して初期状態に戻します。消した内容は元に戻せません。よろしいですか？">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn btn-sub btn-sm" id="rec-reset">記録を削除</button>
+        <button type="button" class="btn btn-sub btn-sm" data-reset-storage="tameshite_" data-reset-confirm="セルフチェックの 3 つのテストすべての記録と、画面の実寸の設定を、この端末から削除して初期状態に戻します。削除したデータは元に戻せません。よろしいですか？">保存したデータをすべて削除（初期状態に戻す）</button>
       </div>
       <input type="file" id="rec-file" accept=".json,application/json" hidden>
       <p id="rec-msg" class="small" aria-live="polite"></p>
@@ -121,7 +121,7 @@
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../../">yorozu-craft トップ</a></li>
-        <li><a href="../">ためして</a></li>
+        <li><a href="../">セルフチェック</a></li>
         <li><a href="./guide.html">使い方</a></li>
         <li><a href="../../about.html">運営者情報</a></li>
         <li><a href="../../privacy-policy.html">プライバシーポリシー</a></li>
