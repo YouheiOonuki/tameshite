@@ -1,4 +1,4 @@
-# ためして（耳・反射・目）
+# 聴力・反射神経・老眼のセルフチェック
 
 公開 URL: **https://yorozu-craft.com/tameshite/**
 

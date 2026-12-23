@@ -1,5 +1,5 @@
 // ===========================
-// ためして（耳・反射・目） — 計算ロジック（画面から切り離した純粋関数）
+// 聴力・反射神経・老眼のセルフチェック — 計算ロジック（画面から切り離した純粋関数）
 // DOM・Web Audio・localStorage に触らない。tests/calc.test.js から node --test で確かめる
 // ブラウザでは window.Calc、Node（テスト）では module.exports で使う
 // ===========================
@@ -480,12 +480,12 @@
     if (o.version !== BACKUP_VERSION) {
       return { ok: false, error: typeof o.version === 'number' && o.version > BACKUP_VERSION
         ? '新しい版のツールで書き出したファイルのため読み込めません。ページを再読み込みしてから、もう一度お試しください。'
-        : 'ファイルの形式が正しくないため読み込めません。この道具の「ファイルに書き出す」で保存したファイルを選んでください。' };
+        : 'ファイルの形式が正しくないため読み込めません。このツールの「ファイルに書き出す」で保存したファイルを選んでください。' };
     }
     var data = o.data;
     var missing = !data || typeof data !== 'object' || Array.isArray(data) ||
       (requiredKeys || []).some(function (k) { return data[k] === undefined || data[k] === null; });
-    if (missing) return { ok: false, error: 'ファイルの中身が足りないため読み込めません。この道具の「ファイルに書き出す」で保存したファイルを選んでください。' };
+    if (missing) return { ok: false, error: 'ファイルの内容が不足しているため読み込めません。このツールの「ファイルに書き出す」で保存したファイルを選んでください。' };
     return { ok: true, data: data };
   }
 

@@ -46,7 +46,7 @@
     check: $('check'), start: $('start'), test: $('test'), status: $('test-status'), yes: $('yes'), no: $('no'), again: $('again'), stop: $('stop'),
     result: $('result'), sub: $('result-sub'), freqs: $('freqs'), recTable: $('rec-table'), recState: $('rec-state'),
   };
-  var noAudioMsg = 'このブラウザでは音を鳴らせません（Web Audio が使えません）。';
+  var noAudioMsg = 'このブラウザでは音を再生できません（Web Audio が使えません）。';
 
   el.check.addEventListener('click', function () {
     if (!playTone(Calc.CHECK_FREQ)) el.sub.textContent = noAudioMsg;
@@ -58,7 +58,7 @@
   function present() {
     var step = plan[idx];
     setAnswerable(false);
-    el.status.textContent = (idx + 1) + ' 回目: 鳴らしています…';
+    el.status.textContent = (idx + 1) + ' 回目: 再生しています…';
     if (step.kind === 'tone') playTone(step.freq);
     clearTimeout(waitTimer);
     waitTimer = setTimeout(function () {
@@ -115,7 +115,7 @@
   el.again.addEventListener('click', function () { present(); });
   el.stop.addEventListener('click', function () { finish(false); });
 
-  // --- 好きな高さを 1 つ鳴らす ---
+  // --- 高さを選んで再生 ---
   Calc.TEST_FREQS.forEach(function (f) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -124,7 +124,7 @@
     b.addEventListener('click', function () {
       var a = audio();
       if (!a) { el.sub.textContent = noAudioMsg; return; }
-      if (f >= a.sampleRate / 2) { el.sub.textContent = 'この端末の設定（' + a.sampleRate + ' Hz）では ' + fmtHz(f) + ' を鳴らせません。'; return; }
+      if (f >= a.sampleRate / 2) { el.sub.textContent = 'この端末の設定（' + a.sampleRate + ' Hz）では ' + fmtHz(f) + ' を再生できません。'; return; }
       playTone(f);
     });
     el.freqs.appendChild(b);

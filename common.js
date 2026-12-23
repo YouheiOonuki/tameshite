@@ -1,5 +1,5 @@
 // ===========================
-// ためして — 各ページで共通の画面の部品（保存・記録・書き出し・読み込み・Service Worker）
+// セルフチェック — 各ページで共通の画面の部品（保存・記録・書き出し・読み込み・Service Worker）
 // calc.js のあとに読む。window.Tameshite に置く
 // ===========================
 (function () {
@@ -117,10 +117,10 @@
       }, function () { msg.textContent = 'ファイルを読み取れませんでした。'; });
     });
     $('rec-reset').addEventListener('click', function () {
-      if (!window.confirm('このテストの記録を、この端末から消します。元に戻せません。よろしいですか？')) return;
+      if (!window.confirm('このテストの記録を、この端末から削除します。元に戻せません。よろしいですか？')) return;
       clearRecords(o.kind);
       if (o.afterClear) o.afterClear();
-      msg.textContent = 'この端末から消しました。';
+      msg.textContent = 'この端末から削除しました。';
     });
   }
 
@@ -136,7 +136,7 @@
     var at = Date.now();
     return window.ShareCard.mount($('share-host'), {
       label: LABELS[o.test], result: o.result, sub: o.sub, when: at, url: shareUrl(o.test, o.r, at),
-      title: LABELS[o.test] + '｜ためして', btnClass: 'btn btn-sub btn-sm',
+      title: LABELS[o.test] + '｜セルフチェック', btnClass: 'btn btn-sub btn-sm',
       note: 'URL に入るのは結果の数字と日時だけです（名前や記録の一覧は入りません）。',
     });
   }
@@ -145,7 +145,7 @@
   function sharedCard(o) {
     return window.ShareCard.mount($('share-host'), {
       shared: true, label: LABELS[o.test], result: o.result, sub: o.sub, when: o.r.atMs === null ? NaN : o.r.atMs,
-      btnClass: 'btn btn-sm', again: { label: '自分もためす', onClick: o.again },
+      btnClass: 'btn btn-sm', again: { label: '自分も測る', onClick: o.again },
     });
   }
   /** 自分で始めたら、共有された結果のカードと「#」を消す */

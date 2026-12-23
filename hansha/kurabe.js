@@ -229,7 +229,7 @@
   function shareText() { var r = view.looks[view.looks.length - 1]; return diffText(view, r) + '。' + verdict(r, true); }
   $('k-end').addEventListener('click', finish);
   $('k-restart').addEventListener('click', function () {
-    if (!window.confirm('ここまでの ' + trials.length + ' 回を消して、最初から測ります。元に戻せません。よろしいですか？')) return;
+    if (!window.confirm('ここまでの ' + trials.length + ' 回を削除して、最初から測ります。元に戻せません。よろしいですか？')) return;
     reset(); save(); rest(); render();
   });
   $('k-share').addEventListener('click', function () { navigator.share({ title: shareTitle(), text: shareText(), url: shareUrl() }).catch(function () { /* 閉じただけ */ }); });
@@ -295,7 +295,7 @@
     return cv;
   }
 
-  // --- これまでの実験 ---
+  // --- これまでの結果 ---
   function renderList() {
     var box = $('k-rec'), body = $('k-rec-body');
     $('k-rec-state').textContent = saved.done.length ? saved.done.length + ' 件' : 'まだありません';
@@ -319,7 +319,7 @@
   }
   $('k-rec').addEventListener('toggle', renderList);
   $('k-clear').addEventListener('click', function () {
-    if (!window.confirm('これまでの実験を、この端末から消します。元に戻せません。よろしいですか？')) return;
+    if (!window.confirm('これまでの結果を、この端末から削除します。元に戻せません。よろしいですか？')) return;
     saved.done = [];
     T.store.set('kurabe', saved);
     renderList();
