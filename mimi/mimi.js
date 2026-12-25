@@ -148,6 +148,8 @@
       sub: shared.falseAlarm ? '音を出さない回に「聞こえた」あり' : '',
       again: function () { el.check.scrollIntoView({ block: 'center' }); el.check.focus({ preventScroll: true }); } });
   }
+  // 開いたままのタブで # だけ替わった時（共有の URL を貼った時）も、開いた時と同じにする
+  window.addEventListener('hashchange', function () { if (Calc.shareDecode('mimi', location.hash)) location.reload(); });
   T.backupSetup({ kind: 'mimi', afterImport: renderRecords, afterClear: renderRecords });
   renderRecords();
   T.registerSW('../sw.js');
