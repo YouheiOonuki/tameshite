@@ -261,7 +261,7 @@
   // 「偶然でもこのくらい差が出る確率」は、同じ値のまま組ごとに並べ替えたとき、中央値の差が今の差以上になる割合（両側）。
   // 終了の線 1%: 10 回とも見ても、違いが無いのに 1% 未満で終わる割合が全体で 5% ほどに収まる値（tests/kurabe.test.js が作り物の実験で確かめる）
   var KURABE_BLOCK = 10, KURABE_MAX = 100, KURABE_LINE = 0.01, KURABE_DRAWS = 9999;
-  var KURABE_TOO_SLOW = 3000;   // これより遅い回は、よそ見とみなしてやり直す
+  var KURABE_TOO_SLOW = 3000;   // これより遅い回は、よそ見とみなしてやり直す（5 回のテストも同じ値）
   var KURABE_NAME_MAX = 10, KURABE_DONE_MAX = 50;
   var KURABE_Z = 2.576;         // 1%（両側）に当たる、ばらつきの何倍か（標準正規分布）
 

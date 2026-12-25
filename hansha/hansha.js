@@ -30,6 +30,7 @@
     onPress: function (j, input) {
       lastInput = input;
       if (j.kind !== 'ok') { setStage('bad', 'フライング', Calc.HANSHA_TOO_FAST + ' ms 未満は数えません。タップでやり直し'); return; }
+      if (Math.round(j.ms) > Calc.KURABE_TOO_SLOW) { setStage('bad', '遅すぎました', 'タップでこの回をやり直し'); return; }
       times.push(j.ms);
       if (times.length >= Calc.HANSHA_TRIALS) return finish(j.ms);
       setStage('', Math.round(j.ms) + ' ms', 'タップで次へ（' + times.length + ' / ' + Calc.HANSHA_TRIALS + '）');
@@ -80,6 +81,8 @@
     T.sharedCard({ test: 'hansha', r: shared, result: el.result.textContent, sub: '平均 ' + shared.mean + ' ms・最速 ' + shared.best + ' ms（' + INPUT_NAME[shared.input] + '）',
       again: function () { stage.scrollIntoView({ block: 'center' }); stage.focus({ preventScroll: true }); } });
   }
+  // 開いたままのタブで # だけ替わった時（共有の URL を貼った時）も、開いた時と同じにする。「2条件を比較」の結果も
+  window.addEventListener('hashchange', function () { if (Calc.shareDecode('hansha', location.hash) || Calc.kurabeDecode(location.hash)) location.reload(); });
   T.backupSetup({ kind: 'hansha', afterImport: function () { renderRecords(); window.HanshaKurabe.reload(); }, afterClear: renderRecords });
   renderRecords();
   T.registerSW('../sw.js');
